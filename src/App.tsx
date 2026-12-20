@@ -215,19 +215,13 @@ function PontLook() {
           <div className="mono">Firstnestcare, LLC · 2026 – Present</div>
           <h3>Co-founder &amp; CTO</h3>
           <p>
-            I co-founded PontLook to help companies find vetted training
-            providers for their teams.
+            PontLook is a marketplace that connects companies with vetted
+            training providers. It helps employers find the right people to
+            teach the skills their teams need.
           </p>
           <p>
-            I designed the marketplace architecture and built the platform
-            through launch, from the database in Supabase to the customer
-            interface in Next.js. I also set up Payload CMS and deployed the
-            platform on Vercel.
-          </p>
-          <p>
-            Today I lead the technical roadmap. I work with my co-founders to
-            decide what to build next and take each feature from data model to
-            release.
+            For training providers, PontLook offers a way to reach companies
+            looking for their particular expertise.
           </p>
         </div>
       </div>
