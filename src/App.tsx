@@ -74,8 +74,9 @@ const books = [
 ];
 const email = "louadazakaria@gmail.com";
 function Clock() {
-  const [date, setDate] = useState(new Date());
+  const [date, setDate] = useState<Date | null>(null);
   useEffect(() => {
+    setDate(new Date());
     const id = setInterval(() => setDate(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
@@ -83,7 +84,8 @@ function Clock() {
     <span className="clock">
       <Globe2 size={17} /> Casablanca, MA{" "}
       <time>
-        {date.toLocaleTimeString("en-GB", { timeZone: "Africa/Casablanca" })}
+        {date?.toLocaleTimeString("en-GB", { timeZone: "Africa/Casablanca" }) ??
+          "--:--:--"}
       </time>
     </span>
   );
@@ -281,12 +283,16 @@ const paths = {
   contact: "contact",
   books: "books",
 };
-const path = location.pathname.split("/").filter(Boolean).join("/");
+const path =
+  typeof location === "undefined"
+    ? ""
+    : location.pathname.split("/").filter(Boolean).join("/");
 export default function App() {
   const [menu, setMenu] = useState(false);
-  const [paused, setPaused] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    setPaused(matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, []);
   useEffect(() => {
     const target = location.hash.slice(1) || paths[path];
     document.getElementById(target)?.scrollIntoView({ behavior: "instant" });
@@ -396,6 +402,7 @@ export default function App() {
               <article key={book.slug}>
                 <a href={"https://7689923679734.gumroad.com/l/" + book.slug}>
                   <img
+                    loading="lazy"
                     width="1005"
                     height="566"
                     src={"/" + book.img + ".png"}
