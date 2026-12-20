@@ -4,26 +4,36 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 
 // Render the same React tree for crawlers and the first browser paint.
-function prerenderHome(): Plugin {
+function prerenderPages(): Plugin {
   return {
-    name: "prerender-home",
+    name: "prerender-pages",
     apply: "build",
-    async transformIndexHtml(html) {
-      const server = await createServer({
-        configFile: false,
-        appType: "custom",
-        esbuild: { jsx: "automatic" },
-        server: { middlewareMode: true, hmr: false, watch: null },
-      });
-      try {
-        const { render } = await server.ssrLoadModule("/src/prerender.tsx");
-        return html.replace(
-          '<div id="root"></div>',
-          () => `<div id="root">${render()}</div>`,
-        );
-      } finally {
-        await server.close();
-      }
+    enforce: "post",
+    generateBundle: {
+      order: "post",
+      async handler(_, bundle) {
+        const entry = bundle["index.html"];
+        if (entry?.type !== "asset") throw new Error("Missing index template");
+        const server = await createServer({
+          configFile: false,
+          appType: "custom",
+          esbuild: { jsx: "automatic" },
+          server: { middlewareMode: true, hmr: false, watch: null },
+        });
+        try {
+          const { renderPages } =
+            await server.ssrLoadModule("/src/prerender.tsx");
+          const pages: Record<string, string> = renderPages(
+            String(entry.source),
+          );
+          for (const [fileName, source] of Object.entries(pages)) {
+            if (fileName === "index.html") entry.source = source;
+            else this.emitFile({ type: "asset", fileName, source });
+          }
+        } finally {
+          await server.close();
+        }
+      },
     },
   };
 }
@@ -35,7 +45,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    prerenderHome(),
+    prerenderPages(),
     mode === "development" && componentTagger(),
   ].filter(Boolean),
   resolve: {

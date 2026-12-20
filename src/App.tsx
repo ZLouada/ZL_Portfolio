@@ -1,3 +1,5 @@
+import Bookstore from "./Bookstore";
+import { books, bookPath, priceLabel } from "./books";
 import { useState, useEffect, useRef } from "react";
 import {
   ArrowUpRight,
@@ -53,24 +55,6 @@ const expertise = [
     "Cloud economics",
     "I trace infrastructure spend back to individual features and customers so teams can see what each new user costs.",
   ],
-];
-const books = [
-  {
-    title: "Engineering Judgment",
-    price: "$20",
-    img: "judgment",
-    slug: "engineering-judgment",
-    description:
-      "How do you know when AI-written code is ready to ship? Follow a startup through 16 workflows, then practice with the labs and 101-file toolkit.",
-  },
-  {
-    title: "The AI-Native CTO",
-    price: "$0+",
-    img: "cto",
-    slug: "ai-native-cto",
-    description:
-      "Decide what to delegate to AI, plan parallel tasks and rehearse a release. Includes worked examples, exercises and a seven-day guide.",
-  },
 ];
 const email = "louadazakaria@gmail.com";
 function Clock() {
@@ -283,11 +267,14 @@ const paths = {
   contact: "contact",
   books: "books",
 };
-const path =
-  typeof location === "undefined"
-    ? ""
-    : location.pathname.split("/").filter(Boolean).join("/");
-export default function App() {
+export default function App({ pathname = "/" }: { pathname?: string }) {
+  const path = pathname
+    .replace(/(index)?\.html$/, "")
+    .split("/")
+    .filter(Boolean)
+    .join("/");
+  const book = books.find((item) => bookPath(item) === "/" + path);
+  const store = path === "e-books" || Boolean(book);
   const [menu, setMenu] = useState(false);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -305,8 +292,9 @@ export default function App() {
       .querySelectorAll("article,details,.venture,.project,footer,h2,.bio")
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [path]);
   if (
+    !store &&
     path &&
     path !== "index.html" &&
     !Object.prototype.hasOwnProperty.call(paths, path)
@@ -329,7 +317,7 @@ export default function App() {
         }}
       >
         <a
-          href="#top"
+          href={store ? "/" : "#top"}
           aria-label="Zakaria Louada home"
           onClick={() => setMenu(false)}
         >
@@ -337,7 +325,12 @@ export default function App() {
         </a>
         <nav className={menu ? "open" : ""}>
           {Object.entries(nav).map(([id, label]) => (
-            <a key={id} href={"#" + id} onClick={() => setMenu(false)}>
+            <a
+              key={id}
+              href={id === "books" ? "/e-books" : (store ? "/#" : "#") + id}
+              aria-current={store && id === "books" ? "location" : undefined}
+              onClick={() => setMenu(false)}
+            >
               {label}
               {id === "books" && <sup>02</sup>}
             </a>
@@ -363,83 +356,86 @@ export default function App() {
           </button>
         </div>
       </header>
-      <main>
-        <Hero paused={paused} />
-        <section id="work">
-          <Heading num="01">Selected work</Heading>
-          {projects.map(([title, type, description, url], i) => (
-            <a className="project" key={title} href={url}>
-              <Graphic index={i} />
-              <div>
-                <div className="mono">{type}</div>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </div>
-              <span className="circle">
-                <ArrowUpRight />
-              </span>
-            </a>
-          ))}
-        </section>
-        <PontLook />
-        <section id="advisory">
-          <Heading num="03">Expertise</Heading>
-          {expertise.map(([title, body], i) => (
-            <details key={title} open={i === 0}>
-              <summary>
-                <span className="mono">0{i + 1}</span>
-                {title}
-                <Plus />
-              </summary>
-              <p>{body}</p>
-            </details>
-          ))}
-        </section>
-        <section id="books">
-          <Heading num="04">E-books</Heading>
-          <div className="shelf">
-            {books.map((book) => (
-              <article key={book.slug}>
-                <a href={"https://7689923679734.gumroad.com/l/" + book.slug}>
-                  <img
-                    loading="lazy"
-                    width="1005"
-                    height="566"
-                    src={"/" + book.img + ".png"}
-                    alt={book.title}
-                  />
-                  <h3>
-                    {book.title} <em>{book.price}</em>
-                  </h3>
-                  <p>{book.description}</p>
-                  <span className="cta">
-                    {book.price === "$0+"
-                      ? "Pay what you want"
-                      : "Get the book"}{" "}
-                    on Gumroad <ArrowUpRight />
-                  </span>
-                </a>
-              </article>
+      {store ? (
+        <Bookstore book={book} />
+      ) : (
+        <main>
+          <Hero paused={paused} />
+          <section id="work">
+            <Heading num="01">Selected work</Heading>
+            {projects.map(([title, type, description, url], i) => (
+              <a className="project" key={title} href={url}>
+                <Graphic index={i} />
+                <div>
+                  <div className="mono">{type}</div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+                <span className="circle">
+                  <ArrowUpRight />
+                </span>
+              </a>
             ))}
-          </div>
-        </section>
-        <section id="profile">
-          <Heading num="05">About me</Heading>
-          <div className="bio">
-            I’m Zakaria, co-founder and CTO of <a href="#pontlook">PontLook</a>{" "}
-            and a fractional CTO based in <em>Casablanca, Morocco.</em>
-            <p>
-              I work with founders on decisions where engineering meets
-              economics. What happens to margins when traffic doubles? How will
-              a pricing change affect the people on both sides of a marketplace?
-            </p>
-            <p>
-              I also build open-source tools and write practical guides for
-              small teams shipping software with AI.
-            </p>
-          </div>
-        </section>
-      </main>
+          </section>
+          <PontLook />
+          <section id="advisory">
+            <Heading num="03">Expertise</Heading>
+            {expertise.map(([title, body], i) => (
+              <details key={title} open={i === 0}>
+                <summary>
+                  <span className="mono">0{i + 1}</span>
+                  {title}
+                  <Plus />
+                </summary>
+                <p>{body}</p>
+              </details>
+            ))}
+          </section>
+          <section id="books">
+            <Heading num="04">E-books</Heading>
+            <div className="shelf">
+              {books.map((book) => (
+                <article key={book.slug}>
+                  <a href={bookPath(book)}>
+                    <img
+                      loading="lazy"
+                      width="1005"
+                      height="566"
+                      src={"/" + book.img + ".png"}
+                      alt={book.title}
+                    />
+                    <h3>
+                      {book.title} <em>{priceLabel(book)}</em>
+                    </h3>
+                    <p>{book.description}</p>
+                    <span className="cta">
+                      Explore book <ArrowRight />
+                    </span>
+                  </a>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section id="profile">
+            <Heading num="05">About me</Heading>
+            <div className="bio">
+              I’m Zakaria, co-founder and CTO of{" "}
+              <a href="#pontlook">PontLook</a> and a fractional CTO based in{" "}
+              <em>Casablanca, Morocco.</em>
+              <p>
+                I work with founders on decisions where engineering meets
+                economics. What happens to margins when traffic doubles? How
+                will a pricing change affect the people on both sides of a
+                marketplace?
+              </p>
+              <p>
+                I also build open-source tools and write practical guides for
+                small teams shipping software with AI.
+              </p>
+            </div>
+          </section>
+        </main>
+      )}
       <Contact />
     </div>
   );

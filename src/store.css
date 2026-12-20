@@ -1,0 +1,327 @@
+nav [aria-current] {
+  color: var(--blue);
+}
+.store {
+  margin: 0 var(--side);
+  padding-bottom: 7vw;
+}
+.store-title,
+.book-lead,
+.catalog,
+.contents {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3vw;
+}
+.store-title {
+  padding: 4vw 0;
+  align-items: end;
+}
+.store h1 {
+  margin: 0 0 0 -0.05em;
+  animation: enter 0.75s both;
+  line-height: 0.96;
+}
+.store-title h1 {
+  font-size: 11.4vw;
+}
+.store p {
+  font-size: clamp(16px, 1.35vw, 24px);
+  line-height: 1.52;
+  max-width: 53ch;
+  color: #515461;
+  letter-spacing: -0.025em;
+}
+.store strong {
+  color: var(--ink);
+  font-weight: 560;
+}
+.store-title p {
+  justify-self: end;
+  max-width: 32ch;
+  font-size: clamp(17px, 1.65vw, 32px);
+  line-height: 1.34;
+  margin-bottom: 0.45vw;
+}
+.listing {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.listing h2 {
+  font-size: 3.05vw;
+  letter-spacing: -0.065em;
+  width: 100%;
+  justify-content: space-between;
+  margin: 0.8vw 0 1.2vw;
+}
+.listing .mono,
+.book-lead .mono {
+  color: var(--blue);
+}
+.listing .mono {
+  margin-top: 2vw;
+}
+.listing span,
+.all-books,
+.next-book {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.listing span {
+  margin-top: auto;
+  padding-top: 1.5em;
+  font-weight: 560;
+  letter-spacing: -0.035em;
+}
+.listing span svg {
+  color: var(--blue);
+  transition: 0.4s;
+}
+.listing:hover span svg {
+  transform: translateX(8px);
+}
+.stage {
+  width: 100%;
+  aspect-ratio: 1.5;
+  display: grid;
+  place-items: center;
+  perspective: 1050px;
+  background: #efede8;
+  overflow: hidden;
+  animation: enter 0.7s both;
+}
+.stage.cto {
+  background: #e5ecfc;
+}
+.volume {
+  width: 71%;
+  transform-style: preserve-3d;
+  position: relative;
+  transform: rotateX(calc(18deg + var(--lift, 0deg)))
+    rotateY(calc(-15deg + var(--tilt, 0deg))) rotateZ(-6deg);
+  transition: transform 0.45s ease-out;
+  box-shadow:
+    0 2vw 2vw -0.75vw #16172260,
+    0 1vw 1.2vw -0.6vw #14193566;
+  animation: drift 5s ease-in-out infinite alternate;
+}
+.cto .volume {
+  transform: rotateX(calc(18deg + var(--lift, 0deg)))
+    rotateY(calc(-12deg + var(--tilt, 0deg))) rotateZ(6deg);
+  animation-delay: -3s;
+}
+@keyframes drift {
+  to {
+    translate: 0 -3%;
+  }
+}
+.volume img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.volume:after,
+.volume:before {
+  position: absolute;
+  content: "";
+  background: repeating-linear-gradient(#c3bfb7 0, #fff 2px);
+  height: 1.05vw;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  border-bottom: 2px solid #c8bdab;
+}
+.volume:before {
+  top: 0;
+  left: 100%;
+  width: 1.05vw;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #aaa69e 0, #eeebe8 2px);
+  transform-origin: left;
+  transform: rotateY(90deg);
+  border-bottom: none;
+}
+.cto .volume:after {
+  border-color: #08122c;
+}
+.all-books {
+  width: max-content;
+  margin: 2.5vw 0;
+}
+.book-lead {
+  align-items: center;
+  gap: 5vw;
+  margin-bottom: 6vw;
+}
+.book-lead .stage {
+  aspect-ratio: 1.05;
+}
+.book-lead .volume {
+  width: 80%;
+}
+.book-lead h1 {
+  font-size: 6.7vw;
+  margin: 1.2vw 0 1.8vw -0.055em;
+  letter-spacing: -0.075em;
+  text-wrap: balance;
+}
+.book-lead .formats {
+  margin: 1.5vw 0;
+  color: #454751;
+}
+.checkout .cta {
+  background: var(--blue);
+  font-size: clamp(16px, 1.3vw, 24px);
+  padding: 0.9em 1.4em;
+}
+.checkout .cta:hover {
+  background: var(--ink);
+}
+.checkout small {
+  display: block;
+  color: #545662;
+  margin-top: 14px;
+  line-height: 1.55;
+}
+.contents {
+  padding: 5vw 0;
+  border-top: 1px solid var(--line);
+  gap: 5vw;
+}
+.store .contents h2,
+.sample h2 {
+  font-size: 5.6vw;
+  line-height: 1.05;
+  display: block;
+  margin: 0;
+  letter-spacing: -0.07em;
+}
+.contents ol {
+  padding: 0;
+  margin: 0;
+}
+.contents li {
+  display: flex;
+  gap: 2vw;
+  padding: 1.4vw 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+.contents li:first-child {
+  padding-top: 0;
+}
+.sample {
+  background: #eff3ff;
+  padding: 5vw;
+}
+.sample .mono,
+.sample summary {
+  color: var(--blue);
+}
+.sample h2 {
+  margin: 1.5vw 0 2vw;
+}
+.sample p {
+  max-width: 66ch;
+  margin: 1em 0;
+}
+.sample details {
+  margin-top: 2vw;
+  border-color: #bbc6ea;
+}
+.sample summary {
+  font-size: clamp(20px, 2vw, 32px);
+  letter-spacing: -0.04em;
+}
+.next-book {
+  margin-top: 4vw;
+  font-size: 3vw;
+  letter-spacing: -0.05em;
+}
+.next-book .mono {
+  margin-right: auto;
+  color: var(--blue);
+}
+@media (max-width: 760px) {
+  .store-title,
+  .catalog,
+  .book-lead,
+  .contents {
+    grid-template-columns: 100%;
+    gap: 6vw;
+  }
+  .store {
+    padding-bottom: 12vw;
+  }
+  .store-title,
+  .contents {
+    padding: 10vw 0;
+  }
+  .store-title h1 {
+    font-size: 21vw;
+  }
+  .store-title p {
+    justify-self: start;
+  }
+  .catalog {
+    gap: 12vw;
+  }
+  .listing h2 {
+    font-size: 6.8vw;
+    margin: 3vw 0;
+  }
+  .listing .mono {
+    margin-top: 5vw;
+  }
+  .volume:after {
+    height: 2vw;
+  }
+  .volume:before {
+    width: 2vw;
+  }
+  .all-books {
+    margin: 6vw 0;
+  }
+  .book-lead .stage {
+    aspect-ratio: 1.5;
+  }
+  .book-lead .volume {
+    width: 72%;
+  }
+  .book-lead h1 {
+    font-size: 13vw;
+    margin: 4vw 0;
+  }
+  .book-lead .formats {
+    margin: 5vw 0;
+  }
+  .book-lead {
+    margin-bottom: 10vw;
+  }
+  .store .contents h2,
+  .sample h2 {
+    font-size: 10vw;
+  }
+  .contents li {
+    padding: 4vw 0;
+    gap: 4vw;
+  }
+  .sample {
+    padding: 7vw 5vw;
+  }
+  .sample h2 {
+    margin-top: 5vw;
+  }
+  .next-book {
+    margin-top: 9vw;
+    flex-wrap: wrap;
+    font-size: 7vw;
+  }
+  .next-book .mono {
+    width: 100%;
+  }
+}
