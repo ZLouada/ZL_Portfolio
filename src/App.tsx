@@ -27,13 +27,13 @@ const projects = [
     "AetherTrace",
     "AI infrastructure",
     "A local debugger that lets developers trace requests between AI agents and replay a session to find where it went wrong.",
-    "AetherTrace",
+    "https://github.com/ZLouada/AetherTrace",
   ],
   [
-    "Gotham",
+    "GOTHAM-8B",
     "Machine learning",
-    "An 80.6 million parameter language model trained from scratch on human-written English, with support for multi-turn conversations.",
-    "GOTHAM-",
+    "A conversational model fine-tuned from Qwen3-8B-Base, available in 4-bit and 8-bit versions for local use with Ollama or llama.cpp.",
+    "https://huggingface.co/ZLouada/GOTHAM-8B",
   ],
 ];
 const expertise = [
@@ -367,12 +367,8 @@ export default function App() {
         <Hero paused={paused} />
         <section id="work">
           <Heading num="01">Selected work</Heading>
-          {projects.map(([title, type, description, repo], i) => (
-            <a
-              className="project"
-              key={title}
-              href={"https://github.com/ZLouada/" + repo}
-            >
+          {projects.map(([title, type, description, url], i) => (
+            <a className="project" key={title} href={url}>
               <Graphic index={i} />
               <div>
                 <div className="mono">{type}</div>
