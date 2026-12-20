@@ -17,6 +17,7 @@ import {
 
 const nav = {
   work: "Work",
+  pontlook: "PontLook",
   advisory: "Expertise",
   books: "Books",
   profile: "About",
@@ -33,12 +34,6 @@ const projects = [
     "Machine learning",
     "An 80.6 million parameter language model trained from scratch on human-written English, with support for multi-turn conversations.",
     "GOTHAM-",
-  ],
-  [
-    "EconSim",
-    "Economics",
-    "A real-time economics simulator. Change the market conditions and watch supply, demand and the equilibrium price move together.",
-    "econsim",
   ],
 ];
 const expertise = [
@@ -193,23 +188,50 @@ function Graphic({ index }: { index: number }) {
             ry="42"
             transform={`rotate(${i * 4.1}) translate(32 0)`}
           />
-        ) : index === 1 ? (
+        ) : (
           <path
             key={i}
             d={`M-210 ${i * 5 - 100} Q -120 -140 0 ${i * 6 - 100} T210 ${i * 4 - 100}`}
           />
-        ) : (
-          <rect
-            key={i}
-            x="-96"
-            y="-66"
-            width="192"
-            height="132"
-            transform={`translate(${i * 3 - 66} 0) rotate(${i * 2})`}
-          />
         ),
       )}
     </svg>
+  );
+}
+function PontLook() {
+  return (
+    <section id="pontlook">
+      <Heading num="02">PontLook</Heading>
+      <div className="venture">
+        <svg viewBox="0 0 480 320" aria-hidden="true">
+          {Array.from({ length: 42 }, (_, i) => (
+            <path
+              key={i}
+              d={`M-10 ${50 + i * 5.4} C170 ${-130 + i * 8},310 ${450 - i * 8},490 ${270 - i * 5.4}`}
+            />
+          ))}
+        </svg>
+        <div>
+          <div className="mono">Firstnestcare, LLC · 2026 – Present</div>
+          <h3>Co-founder &amp; CTO</h3>
+          <p>
+            I co-founded PontLook to help companies find vetted training
+            providers for their teams.
+          </p>
+          <p>
+            I designed the marketplace architecture and built the platform
+            through launch, from the database in Supabase to the customer
+            interface in Next.js. I also set up Payload CMS and deployed the
+            platform on Vercel.
+          </p>
+          <p>
+            Today I lead the technical roadmap. I work with my co-founders to
+            decide what to build next and take each feature from data model to
+            release.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
 function Heading({ num, children }: { num: string; children: string }) {
@@ -258,6 +280,7 @@ function Contact() {
 }
 const paths = {
   work: "work",
+  pontlook: "pontlook",
   portfolio: "top",
   services: "advisory",
   about: "profile",
@@ -279,7 +302,7 @@ export default function App() {
       }),
     );
     document
-      .querySelectorAll("article,details,.project,footer,h2,.bio")
+      .querySelectorAll("article,details,.venture,.project,footer,h2,.bio")
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
@@ -362,8 +385,9 @@ export default function App() {
             </a>
           ))}
         </section>
+        <PontLook />
         <section id="advisory">
-          <Heading num="02">Expertise</Heading>
+          <Heading num="03">Expertise</Heading>
           {expertise.map(([title, body], i) => (
             <details key={title} open={i === 0}>
               <summary>
@@ -376,7 +400,7 @@ export default function App() {
           ))}
         </section>
         <section id="books">
-          <Heading num="03">E-books</Heading>
+          <Heading num="04">E-books</Heading>
           <div className="shelf">
             {books.map((book) => (
               <article key={book.slug}>
@@ -403,10 +427,10 @@ export default function App() {
           </div>
         </section>
         <section id="profile">
-          <Heading num="04">About me</Heading>
+          <Heading num="05">About me</Heading>
           <div className="bio">
-            I’m Zakaria, a co-founder, engineer and fractional CTO based in{" "}
-            <em>Casablanca, Morocco.</em>
+            I’m Zakaria, co-founder and CTO of <a href="#pontlook">PontLook</a>{" "}
+            and a fractional CTO based in <em>Casablanca, Morocco.</em>
             <p>
               I work with founders on decisions where engineering meets
               economics. What happens to margins when traffic doubles? How will

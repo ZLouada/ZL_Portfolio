@@ -368,9 +368,46 @@ h2 sup {
   background: var(--ink);
   color: #accaff;
 }
-.project:nth-child(4) svg.graphic {
-  background: #eff2fb;
+.venture {
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  gap: 5vw;
+  align-items: center;
+}
+.venture svg {
+  width: 100%;
+  background: var(--blue);
+  stroke: white;
+  fill: none;
+}
+.venture path {
+  stroke-dasharray: 430 105;
+  animation: flow 8s linear infinite;
+}
+.venture path:nth-child(even) {
+  animation-direction: reverse;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -535;
+  }
+}
+.venture .mono {
   color: var(--blue);
+}
+.venture p + p {
+  margin-top: 1em;
+}
+.bio a {
+  text-decoration: underline var(--blue) 0.06em;
+  text-underline-offset: 0.1em;
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  nav {
+    left: 43%;
+    gap: 2vw;
+    font-size: 14px;
+  }
 }
 .graphic > * {
   animation: spin 12s infinite alternate ease-in-out;
@@ -614,6 +651,7 @@ footer {
     font-size: 11.7vw;
     margin-bottom: 9vw;
   }
+  .venture,
   .project,
   .shelf {
     grid-template-columns: 1fr;
