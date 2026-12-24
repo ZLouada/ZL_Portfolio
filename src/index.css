@@ -66,7 +66,6 @@ nav,
 .status,
 .end,
 .end a,
-.email,
 summary,
 .talk {
   display: flex;
@@ -374,17 +373,17 @@ h2 sup {
   gap: 5vw;
   align-items: center;
 }
-.venture svg {
+.venture > svg {
   width: 100%;
   background: var(--blue);
   stroke: white;
   fill: none;
 }
-.venture path {
+.venture > svg path {
   stroke-dasharray: 430 105;
   animation: flow 8s linear infinite;
 }
-.venture path:nth-child(even) {
+.venture > svg path:nth-child(even) {
   animation-direction: reverse;
 }
 @keyframes flow {
@@ -533,11 +532,7 @@ footer {
 .talk:hover svg {
   transform: rotate(45deg);
 }
-.email {
-  font-size: 2.2vw;
-  letter-spacing: -0.04em;
-  gap: 1em;
-}
+
 .end {
   border-top: 1px solid var(--line);
   margin-top: 7vw;
@@ -693,12 +688,209 @@ footer {
   .bio p {
     margin-top: 6vw;
   }
-  .email {
-    font-size: 5vw;
-  }
+
   .end {
     flex-wrap: wrap;
     margin-top: 12vw;
     padding-top: 6vw;
   }
+}
+nav {
+  gap: 2.1vw;
+  white-space: nowrap;
+}
+.editorial {
+  margin: 0 var(--side);
+  padding: 5vw 0 7vw;
+}
+.editorial h1 {
+  font-size: clamp(45px, 10.2vw, 200px);
+  line-height: 1;
+  margin: 0 0 5vw -0.05em;
+  animation: enter 0.8s both;
+}
+.editorial h2 {
+  display: block;
+  font-size: clamp(36px, 4.6vw, 95px);
+  letter-spacing: -0.07em;
+  line-height: 1.02;
+  margin: 1.5vw 0;
+}
+.editorial p {
+  font-size: clamp(16px, 1.35vw, 24px);
+  line-height: 1.55;
+  color: #444855;
+  max-width: 54ch;
+  letter-spacing: -0.018em;
+}
+.editorial p + p,
+.editorial .cta {
+  margin-top: 1.25em;
+}
+.editorial .mono,
+.reach a {
+  color: var(--blue);
+}
+.position {
+  align-items: center;
+}
+.position > svg {
+  height: auto;
+}
+.chapter,
+.reach {
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  gap: 5vw;
+  border-top: 1px solid var(--line);
+  padding: 5vw 0 0;
+}
+.chapter {
+  margin-top: 5vw;
+}
+.chapter h2,
+.step h3 {
+  margin-top: 0;
+}
+.editorial .sample {
+  margin-top: 5vw;
+}
+.editorial .sample p {
+  max-width: 70ch;
+}
+.step h3 {
+  font-size: clamp(22px, 2.3vw, 48px);
+  letter-spacing: -0.05em;
+}
+.step + .step {
+  margin-top: 2em;
+}
+.library a {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 22% 1fr auto;
+  padding: 2vw 0;
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+}
+.library h2 {
+  font-size: clamp(25px, 3.6vw, 72px);
+  transition: transform 0.45s;
+}
+.library a:hover h2 {
+  transform: translateX(0.7vw);
+}
+.reach a {
+  margin-top: 1.5rem;
+  display: inline-flex;
+  gap: 0.4rem;
+}
+.reach label {
+  display: block;
+  font-weight: 550;
+  margin-bottom: 1.5em;
+}
+.reach input,
+.reach textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.8em;
+  width: 100%;
+  margin-top: 0.6em;
+  border: 1px solid #bec4d1;
+  background: #fafbff;
+  border-radius: 6px;
+  resize: vertical;
+}
+.reach :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.reach button {
+  margin: 0;
+  background: var(--blue);
+}
+.reach button:disabled {
+  opacity: 0.65;
+}
+.reach [role="status"] {
+  margin-top: 1em;
+}
+.editorial + footer .end:first-child {
+  margin: 0;
+  border: none;
+  padding-top: 0;
+}
+@media (min-width: 761px) and (max-width: 1140px) {
+  nav {
+    left: 44%;
+    gap: 1.55vw;
+    font-size: 1.5vw;
+  }
+  .actions {
+    gap: 0.5vw;
+  }
+  .actions .cta {
+    gap: 8px;
+    font-size: 14px;
+    padding: 12px;
+  }
+}
+@media (max-width: 760px) {
+  nav.open {
+    gap: 12px;
+    font-size: min(8vw, 32px);
+    padding-left: 6px;
+  }
+  .editorial {
+    padding: 10vw 0;
+  }
+  .editorial h1 {
+    font-size: 15vw;
+    margin-bottom: 10vw;
+  }
+  .editorial h2 {
+    margin: 5vw 0;
+  }
+  .chapter,
+  .reach {
+    grid-template-columns: 100%;
+    gap: 4vw;
+    padding-top: 6vw;
+  }
+  .chapter,
+  .editorial .sample {
+    margin-top: 10vw;
+  }
+  .position {
+    padding: 0;
+  }
+  .library a {
+    grid-template-columns: 1fr auto;
+    gap: 0 10px;
+    padding: 6vw 0;
+  }
+  .library h2 {
+    font-size: 7vw;
+    margin: 2vw 0;
+  }
+  .library .circle {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .end {
+    gap: 14px 5px;
+  }
+  .end span {
+    width: 100%;
+  }
+  .end a {
+    gap: 3px;
+  }
+}
+.reach small {
+  display: block;
+  margin-top: 1em;
+  color: #515461;
+  line-height: 1.5;
 }

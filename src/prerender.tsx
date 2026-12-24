@@ -1,3 +1,4 @@
+import { pages as pagesByRoute, getPage, socials } from "./pagesConfig";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import App from "./App";
 import { books, type Book, bookPath, gumroad } from "./books";
@@ -11,7 +12,7 @@ const author = {
   jobTitle: "Fractional CTO",
   homeLocation: { "@type": "City", name: "Casablanca, Morocco" },
   worksFor: { "@type": "Organization", name: "PontLook" },
-  sameAs: ["https://github.com/ZLouada", "https://huggingface.co/ZLouada"],
+  sameAs: [...Object.values(socials), "https://huggingface.co/ZLouada"],
 };
 
 function bookData(book: Book) {
@@ -37,12 +38,16 @@ function bookData(book: Book) {
 function metadata(route: string) {
   const book = books.find((item) => bookPath(item) === route);
   const home = route === "/";
-  const title = book
-    ? book.title + " | Zakaria Louada"
-    : home
-      ? "Zakaria Louada | Fractional CTO & PontLook Co-Founder"
-      : "E-books on AI & Engineering Leadership | Zakaria Louada";
+  const page = getPage(route);
+  const title = page
+    ? page.title + " | Zakaria Louada"
+    : book
+      ? book.title + " | Zakaria Louada"
+      : home
+        ? "Zakaria Louada | Fractional CTO & PontLook Co-Founder"
+        : "E-books on AI & Engineering Leadership | Zakaria Louada";
   const description =
+    page?.description ??
     book?.description ??
     (home
       ? "Zakaria Louada is a fractional CTO in Casablanca, Morocco, and co-founder of PontLook. Explore his advisory work, AI projects and books for engineering teams."
@@ -50,29 +55,39 @@ function metadata(route: string) {
   const url = origin + route;
   const image =
     origin + (book ? "/" + book.img + ".png" : "/zakaria-louada.jpg");
-  const schema = book
-    ? bookData(book)
-    : home
-      ? {
-          "@type": "ProfilePage",
-          url,
-          name: title,
-          mainEntity: author,
-          mentions: books.map(bookData),
-        }
-      : {
-          "@type": "CollectionPage",
-          url,
-          name: title,
-          mainEntity: {
-            "@type": "ItemList",
-            itemListElement: books.map((item, i) => ({
-              "@type": "ListItem",
-              position: i + 1,
-              item: bookData(item),
-            })),
-          },
-        };
+  const schema = page
+    ? {
+        "@type": page.type,
+        name: title,
+        headline: page.title,
+        url,
+        author,
+        description,
+        image,
+      }
+    : book
+      ? bookData(book)
+      : home
+        ? {
+            "@type": "ProfilePage",
+            url,
+            name: title,
+            mainEntity: author,
+            mentions: books.map(bookData),
+          }
+        : {
+            "@type": "CollectionPage",
+            url,
+            name: title,
+            mainEntity: {
+              "@type": "ItemList",
+              itemListElement: books.map((item, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                item: bookData(item),
+              })),
+            },
+          };
   return (
     <>
       <title>{title}</title>
@@ -82,7 +97,15 @@ function metadata(route: string) {
       <meta property="og:description" content={description} />
       <meta
         property="og:type"
-        content={book ? "book" : home ? "profile" : "website"}
+        content={
+          book
+            ? "book"
+            : home
+              ? "profile"
+              : page?.type === "Article"
+                ? "article"
+                : "website"
+        }
       />
       <meta property="og:url" content={url} />
       <meta property="og:image" content={image} />
@@ -110,7 +133,12 @@ function metadata(route: string) {
 }
 
 export function renderPages(template: string) {
-  const routes = ["/", "/e-books", ...books.map(bookPath)];
+  const routes = [
+    "/",
+    ...Object.keys(pagesByRoute),
+    "/e-books",
+    ...books.map(bookPath),
+  ];
   const pages: Record<string, string> = {};
   for (const route of routes) {
     const html = template

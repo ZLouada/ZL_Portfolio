@@ -1,3 +1,5 @@
+import { getPage, socials } from "./pagesConfig";
+import { PortfolioPage } from "./Pages";
 import Bookstore from "./Bookstore";
 import { books, bookPath, priceLabel } from "./books";
 import { useState, useEffect, useRef } from "react";
@@ -12,17 +14,16 @@ import {
   Play,
   Menu,
   X,
-  Copy,
-  Check,
   Plus,
 } from "lucide-react";
 
 const nav = {
-  work: "Work",
-  pontlook: "PontLook",
-  advisory: "Expertise",
-  books: "Books",
-  profile: "About",
+  "/#work": "Work",
+  "/experience": "Experience",
+  "/case-studies": "Case studies",
+  "/resources": "Resources",
+  "/e-books": "Books",
+  "/#profile": "About",
 };
 const projects = [
   [
@@ -56,7 +57,7 @@ const expertise = [
     "I trace infrastructure spend back to individual features and customers so teams can see what each new user costs.",
   ],
 ];
-const email = "louadazakaria@gmail.com";
+
 function Clock() {
   const [date, setDate] = useState<Date | null>(null);
   useEffect(() => {
@@ -184,36 +185,6 @@ function Graphic({ index }: { index: number }) {
     </svg>
   );
 }
-function PontLook() {
-  return (
-    <section id="pontlook">
-      <Heading num="02">PontLook</Heading>
-      <div className="venture">
-        <svg viewBox="0 0 480 320" aria-hidden="true">
-          {Array.from({ length: 42 }, (_, i) => (
-            <path
-              key={i}
-              d={`M-10 ${50 + i * 5.4} C170 ${-130 + i * 8},310 ${450 - i * 8},490 ${270 - i * 5.4}`}
-            />
-          ))}
-        </svg>
-        <div>
-          <div className="mono">Firstnestcare, LLC · 2026 – Present</div>
-          <h3>Co-founder &amp; CTO</h3>
-          <p>
-            PontLook is a marketplace that connects companies with vetted
-            training providers. It helps employers find the right people to
-            teach the skills their teams need.
-          </p>
-          <p>
-            For training providers, PontLook offers a way to reach companies
-            looking for their particular expertise.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
 function Heading({ num, children }: { num: string; children: string }) {
   return (
     <h2>
@@ -223,34 +194,24 @@ function Heading({ num, children }: { num: string; children: string }) {
     </h2>
   );
 }
-function Contact() {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      window.prompt("Copy email", email);
-    }
-  }
+function Footer({ contact }: { contact: boolean }) {
   return (
     <footer id="contact">
-      <div className="mono">Get in touch</div>
-      <a className="talk" href={"mailto:" + email}>
-        Let’s talk <ArrowUpRight />
-      </a>
-      <div className="email">
-        <a href={"mailto:" + email}>{email}</a>
-        <button aria-label="Copy email" onClick={copy}>
-          {copied ? <Check /> : <Copy />}
-        </button>
-      </div>
+      {!contact && (
+        <>
+          <div className="mono">Get in touch</div>
+          <a className="talk" href="/contact">
+            Let’s talk <ArrowUpRight />
+          </a>
+        </>
+      )}
       <div className="end mono">
         <span>© {new Date().getFullYear()} Zakaria Louada</span>
-        <a href="https://github.com/ZLouada">
-          GitHub <ArrowUpRight />
-        </a>
+        {Object.entries(socials).map(([name, url]) => (
+          <a key={name} href={url}>
+            {name} <ArrowUpRight />
+          </a>
+        ))}
         <a href="#top">
           Back to top <ArrowUp />
         </a>
@@ -260,11 +221,11 @@ function Contact() {
 }
 const paths = {
   work: "work",
-  pontlook: "pontlook",
+
   portfolio: "top",
   services: "advisory",
   about: "profile",
-  contact: "contact",
+
   books: "books",
 };
 export default function App({ pathname = "/" }: { pathname?: string }) {
@@ -275,12 +236,17 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
     .join("/");
   const book = books.find((item) => bookPath(item) === "/" + path);
   const store = path === "e-books" || Boolean(book);
+  const page = getPage("/" + path);
   const [menu, setMenu] = useState(false);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     setPaused(matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
   useEffect(() => {
+    if (!path && location.hash === "#pontlook") {
+      location.replace("/experience");
+      return;
+    }
     const target = location.hash.slice(1) || paths[path];
     document.getElementById(target)?.scrollIntoView({ behavior: "instant" });
     const observer = new IntersectionObserver((entries) =>
@@ -295,6 +261,7 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
   }, [path]);
   if (
     !store &&
+    !page &&
     path &&
     path !== "index.html" &&
     !Object.prototype.hasOwnProperty.call(paths, path)
@@ -317,7 +284,7 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
         }}
       >
         <a
-          href={store ? "/" : "#top"}
+          href={store || page ? "/" : "#top"}
           aria-label="Zakaria Louada home"
           onClick={() => setMenu(false)}
         >
@@ -327,12 +294,16 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
           {Object.entries(nav).map(([id, label]) => (
             <a
               key={id}
-              href={id === "books" ? "/e-books" : (store ? "/#" : "#") + id}
-              aria-current={store && id === "books" ? "location" : undefined}
+              href={id}
+              aria-current={
+                "/" + path === id || (store && id === "/e-books")
+                  ? "location"
+                  : undefined
+              }
               onClick={() => setMenu(false)}
             >
               {label}
-              {id === "books" && <sup>02</sup>}
+              {id === "/e-books" && <sup>02</sup>}
             </a>
           ))}
         </nav>
@@ -343,8 +314,8 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
           >
             {paused ? <Play /> : <Pause />}
           </button>
-          <a className="cta" href="#contact" onClick={() => setMenu(false)}>
-            Let’s talk <ArrowUpRight size={18} />
+          <a className="cta" href="/contact" onClick={() => setMenu(false)}>
+            Contact <ArrowUpRight size={18} />
           </a>
           <button
             className="menu"
@@ -356,7 +327,9 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
           </button>
         </div>
       </header>
-      {store ? (
+      {page ? (
+        <PortfolioPage page={page} />
+      ) : store ? (
         <Bookstore book={book} />
       ) : (
         <main>
@@ -377,9 +350,9 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
               </a>
             ))}
           </section>
-          <PontLook />
+
           <section id="advisory">
-            <Heading num="03">Expertise</Heading>
+            <Heading num="02">Expertise</Heading>
             {expertise.map(([title, body], i) => (
               <details key={title} open={i === 0}>
                 <summary>
@@ -392,7 +365,7 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
             ))}
           </section>
           <section id="books">
-            <Heading num="04">E-books</Heading>
+            <Heading num="03">E-books</Heading>
             <div className="shelf">
               {books.map((book) => (
                 <article key={book.slug}>
@@ -417,16 +390,15 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
             </div>
           </section>
           <section id="profile">
-            <Heading num="05">About me</Heading>
+            <Heading num="04">About me</Heading>
             <div className="bio">
               I’m Zakaria, co-founder and CTO of{" "}
-              <a href="#pontlook">PontLook</a> and a fractional CTO based in{" "}
+              <a href="/experience">PontLook</a> and a fractional CTO based in{" "}
               <em>Casablanca, Morocco.</em>
               <p>
                 I work with founders on decisions where engineering meets
                 economics. What happens to margins when traffic doubles? How
-                will a pricing change affect the people on both sides of a
-                marketplace?
+                will a pricing change affect our customers?
               </p>
               <p>
                 I also build open-source tools and write practical guides for
@@ -436,7 +408,7 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
           </section>
         </main>
       )}
-      <Contact />
+      <Footer contact={path === "contact"} />
     </div>
   );
 }
