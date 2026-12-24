@@ -6,6 +6,8 @@ export const posts = [
     image: "parallel",
     alt: "Three greyhounds racing side by side on a blue track",
     page: 82,
+    summary:
+      "Parallel drafting saves 35 minutes in this example. One late change costs 45. Settle shared decisions first and measure the time until a reviewer can use the result.",
     description:
       "Three tasks take 180 minutes in sequence. Run them together and the first draft is ready in 90. How much time have you really saved?",
     sections: [
@@ -34,6 +36,8 @@ export const posts = [
     image: "search",
     alt: "A magnifying glass picks out one blue folder among rows of paper files",
     page: 34,
+    summary:
+      "Check whether the assistant received the right evidence. Score retrieval and answer quality separately, then test whether the assistant admits when a source is missing.",
     description:
       "An assistant says a client can open a proof without signing in. The policy requires a login. Before changing the prompt, check which policy the assistant actually saw.",
     sections: [
@@ -62,6 +66,8 @@ export const posts = [
     image: "activation",
     alt: "People casting long shadows across a plaza, some inside a blue circle and others outside",
     page: 7,
+    summary:
+      "Five approvals mean 25% activation across twenty new workspaces. Counting only the eight that opened an invitation hides the biggest drop in the funnel.",
     description:
       "One team reports 62.5% activation. Another reports 25%. They’re looking at the same five approvals. The difference is who made it into the calculation.",
     sections: [
@@ -90,6 +96,8 @@ export const posts = [
     image: "rollback",
     alt: "A person suspended under a blue parachute above black-and-white clouds",
     page: 91,
+    summary:
+      "Before launch, test what happens to existing records and sent links after a rollback. Assign a verifier and agree on which warning signs should pause the rollout.",
     description:
       "You can switch off a feature in seconds. An email may already be in someone’s inbox, and yesterday’s code may have to read records written today.",
     sections: [

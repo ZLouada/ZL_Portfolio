@@ -172,6 +172,9 @@ const resources = [
 function Resources() {
   return (
     <>
+      <h2 id="blog">
+        Blog<em>.</em>
+      </h2>
       <PostGrid />
       <h2 className="library-title">
         Library<em>.</em>

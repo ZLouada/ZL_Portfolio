@@ -1,10 +1,11 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { posts, postPath, type Post } from "./posts";
 
-export function PostGrid() {
+export function PostGrid({ limit = posts.length }: { limit?: number }) {
   return (
     <div className="post-grid">
-      {posts.map((post, i) => (
+      {posts.slice(0, limit).map((post, i) => (
         <a key={post.slug} href={postPath(post)} className="story">
           <div>
             <img
@@ -27,23 +28,44 @@ export function PostGrid() {
     </div>
   );
 }
-export function Journal({ post }: { post?: Post }) {
-  if (!post)
-    return (
-      <main className="editorial">
-        <h1>
-          Blog<em>.</em>
-        </h1>
-        <PostGrid />
-      </main>
-    );
+function Summary({ post }: { post: Post }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <aside className="takeaway" aria-label="Article summary">
+      <button
+        className="mono"
+        type="button"
+        aria-expanded={open}
+        aria-controls="summary-content"
+        onClick={() => setOpen(!open)}
+      >
+        Summary <ChevronDown size={18} />
+      </button>
+      <div id="summary-content">
+        <div className="mono">Summary</div>
+        <p>{post.summary}</p>
+        <ol>
+          {post.sections.map(([heading], i) => (
+            <li key={heading}>
+              <a href={"#part-" + (i + 1)} onClick={() => setOpen(false)}>
+                <em className="mono">0{i + 1}</em>
+                {heading}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </aside>
+  );
+}
+export function Journal({ post }: { post: Post }) {
   const next = posts[(posts.indexOf(post) + 1) % posts.length];
   return (
     <main className="reading">
       <div className="byline mono">
-        <a href="/blog">
+        <a href="/resources#blog">
           <ArrowLeft size={17} />
-          All posts
+          Resources
         </a>
         <em>{post.category}</em>
       </div>
@@ -58,20 +80,23 @@ export function Journal({ post }: { post?: Post }) {
         width="1672"
         height="941"
       />
-      <div className="prose">
-        <p>{post.description}</p>
-        {post.sections.map(([heading, ...paragraphs]) => (
-          <div key={heading}>
-            <h2>{heading}</h2>
-            {paragraphs.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </div>
-        ))}
-        <a className="source" href="/e-books/ai-native-cto">
-          Adapted from <strong>The AI-Native CTO</strong>, page {post.page}. Get
-          the book <ArrowUpRight size={18} />
-        </a>
+      <div className="reading-layout">
+        <Summary post={post} />
+        <div className="prose">
+          <p>{post.description}</p>
+          {post.sections.map(([heading, ...paragraphs], i) => (
+            <div key={heading}>
+              <h2 id={"part-" + (i + 1)}>{heading}</h2>
+              {paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          ))}
+          <a className="source" href="/e-books/ai-native-cto">
+            Adapted from <strong>The AI-Native CTO</strong>, page {post.page}.
+            Get the book <ArrowUpRight size={18} />
+          </a>
+        </div>
       </div>
       <a className="next-story" href={postPath(next)}>
         <em className="mono">Read next</em>

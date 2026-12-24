@@ -40,16 +40,7 @@ function metadata(route: string) {
   const book = books.find((item) => bookPath(item) === route);
   const home = route === "/";
   const post = posts.find((p) => postPath(p) === route);
-  const page = post
-    ? { ...post, type: "BlogPosting" }
-    : route === "/blog"
-      ? {
-          title: "Blog",
-          description:
-            "Practical articles from The AI-Native CTO on engineering leadership, AI systems, product metrics and safer releases.",
-          type: "Blog",
-        }
-      : getPage(route);
+  const page = post ? { ...post, type: "BlogPosting" } : getPage(route);
   const title = page
     ? page.title + " | Zakaria Louada"
     : book
@@ -166,7 +157,6 @@ export function renderPages(template: string) {
   const routes = [
     "/",
     ...Object.keys(pagesByRoute),
-    "/blog",
     ...posts.map(postPath),
     "/e-books",
     ...books.map(bookPath),

@@ -1149,3 +1149,129 @@ header nav {
     font-size: 21vw;
   }
 }
+.approach,
+.takeaway ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.approach {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3.5vw;
+}
+.approach li {
+  border-top: 1px solid var(--line);
+  padding-top: 2vw;
+}
+.approach em {
+  font:
+    400 7.8vw/1 Anton,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.approach h3 {
+  font-size: 2.75vw;
+  letter-spacing: -0.05em;
+  margin: 2vw 0 1vw;
+}
+.editorial #blog {
+  margin-bottom: 3vw;
+  scroll-margin-top: 2rem;
+}
+.reading-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 740px);
+  gap: clamp(48px, 7vw, 130px);
+  max-width: 1280px;
+  align-items: start;
+  margin: 5vw auto 7vw;
+}
+.reading-layout .prose {
+  margin: 0;
+}
+.prose > p:first-child {
+  margin-top: 0;
+}
+.prose h2 {
+  scroll-margin-top: 5rem;
+}
+.takeaway {
+  position: sticky;
+  top: 2rem;
+  padding: 1.25rem 0 0;
+  border-top: 3px solid var(--blue);
+  background: white;
+  z-index: 1;
+  max-height: calc(100svh - 4rem);
+  overflow: auto;
+}
+.takeaway .mono {
+  color: var(--blue);
+  font-weight: 600;
+}
+.takeaway p {
+  margin: 1em 0 1.5em;
+  line-height: 1.48;
+  font-size: clamp(16px, 1.23vw, 19px);
+  letter-spacing: -0.025em;
+}
+.takeaway li {
+  border-top: 1px solid var(--line);
+}
+.takeaway a {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1em 0;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+.takeaway button {
+  display: none;
+}
+@media (max-width: 840px) {
+  .reading-layout {
+    display: block;
+    margin: 6vw 0 10vw;
+  }
+  .takeaway {
+    top: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 2rem;
+    max-height: 62svh;
+  }
+  .takeaway button {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+  }
+  .takeaway button[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .takeaway button[aria-expanded="false"] + div,
+  #summary-content > div {
+    display: none;
+  }
+  .takeaway p {
+    margin-top: 0;
+  }
+  .approach {
+    grid-template-columns: 1fr;
+    gap: 7vw;
+  }
+  .approach li {
+    padding-top: 5vw;
+  }
+  .approach em {
+    font-size: 15vw;
+  }
+  .approach h3 {
+    font-size: clamp(26px, 6vw, 40px);
+    margin: 4vw 0 2vw;
+  }
+}

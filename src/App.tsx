@@ -16,14 +16,12 @@ import {
   Play,
   Menu,
   X,
-  Plus,
 } from "lucide-react";
 
 const nav = {
   "/#work": "Work",
   "/experience": "Experience",
   "/case-studies": "Case studies",
-  "/blog": "Blog",
   "/resources": "Resources",
   "/e-books": "Books",
   "/#profile": "About",
@@ -42,25 +40,20 @@ const projects = [
     "https://huggingface.co/ZLouada/GOTHAM-8B",
   ],
 ];
-const expertise = [
+const approach = [
   [
-    "Fractional CTO",
-    "I help founders decide what to build next, who should own it and which technical risks to address before the next funding round.",
+    "Define the decision",
+    "I start with the question the team needs to answer. For a new product, that might be whether a customer can finish one important task without our help.",
   ],
   [
-    "Distributed systems",
-    "I map how requests move through a product, find bottlenecks under load and design recovery paths for service failures.",
+    "Build a small test",
+    "I choose one real scenario, agree on what success looks like and build just enough for someone to try it. I watch where they hesitate or ask for help.",
   ],
   [
-    "Economic design",
-    "I model how buyers and sellers respond to changes in pricing, rewards and platform rules.",
-  ],
-  [
-    "Cloud economics",
-    "I trace infrastructure spend back to individual features and customers so teams can see what each new user costs.",
+    "Review the evidence",
+    "I compare what happened with the original goal, then weigh the cost of the next change. We decide what to ship, what to revise and what to stop.",
   ],
 ];
-
 function Clock() {
   const [date, setDate] = useState<Date | null>(null);
   useEffect(() => {
@@ -241,8 +234,8 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
   const book = books.find((item) => bookPath(item) === "/" + path);
   const store = path === "e-books" || Boolean(book);
   const post = posts.find((item) => postPath(item) === "/" + path);
-  const journal = path === "blog" || Boolean(post);
-  const page = getPage("/" + path);
+  const journal = Boolean(post);
+  const page = getPage(path === "blog" ? "/resources" : "/" + path);
   const [menu, setMenu] = useState(false);
   const [paused, setPaused] = useState(false);
   const [motionChosen, setMotionChosen] = useState(false);
@@ -250,6 +243,10 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
     setPaused(matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
   useEffect(() => {
+    if (path === "blog") {
+      location.replace("/resources#blog");
+      return;
+    }
     if (!path && location.hash === "#pontlook") {
       location.replace("/experience");
       return;
@@ -308,7 +305,7 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
               href={id}
               aria-current={
                 "/" + path === id ||
-                (journal && id === "/blog") ||
+                (journal && id === "/resources") ||
                 (store && id === "/e-books")
                   ? "location"
                   : undefined
@@ -343,7 +340,7 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
           </button>
         </div>
       </header>
-      {journal ? (
+      {post ? (
         <Journal post={post} />
       ) : page ? (
         <PortfolioPage page={page} />
@@ -372,24 +369,23 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
           <section id="writing">
             <div className="writing-heading">
               <Heading num="02">Writing</Heading>
-              <a href="/blog">
+              <a href="/resources#blog">
                 All posts <ArrowUpRight />
               </a>
             </div>
-            <PostGrid />
+            <PostGrid limit={2} />
           </section>
           <section id="advisory">
-            <Heading num="03">Expertise</Heading>
-            {expertise.map(([title, body], i) => (
-              <details key={title} open={i === 0}>
-                <summary>
-                  <span className="mono">0{i + 1}</span>
-                  {title}
-                  <Plus />
-                </summary>
-                <p>{body}</p>
-              </details>
-            ))}
+            <Heading num="03">How I work</Heading>
+            <ol className="approach">
+              {approach.map(([title, body], i) => (
+                <li key={title}>
+                  <em aria-hidden="true">0{i + 1}</em>
+                  <h3>{title}</h3>
+                  <p>{body}</p>
+                </li>
+              ))}
+            </ol>
           </section>
           <section id="books">
             <Heading num="04">E-books</Heading>

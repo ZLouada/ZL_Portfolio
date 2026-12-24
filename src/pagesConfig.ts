@@ -22,7 +22,7 @@ export const pages = {
   "/resources": {
     title: "Resources",
     description:
-      "Download a corporate training brief, explore the PontLook case study and read Zakaria Louada’s e-books on engineering leadership.",
+      "Read Zakaria Louada’s blog and e-books on engineering leadership, explore the PontLook case study and download a training brief.",
     component: "Resources",
     type: "CollectionPage",
   },
