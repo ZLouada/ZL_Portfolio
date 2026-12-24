@@ -1,3 +1,4 @@
+import { posts, postPath } from "./posts";
 import { pages as pagesByRoute, getPage, socials } from "./pagesConfig";
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import App from "./App";
@@ -38,7 +39,17 @@ function bookData(book: Book) {
 function metadata(route: string) {
   const book = books.find((item) => bookPath(item) === route);
   const home = route === "/";
-  const page = getPage(route);
+  const post = posts.find((p) => postPath(p) === route);
+  const page = post
+    ? { ...post, type: "BlogPosting" }
+    : route === "/blog"
+      ? {
+          title: "Blog",
+          description:
+            "Practical articles from The AI-Native CTO on engineering leadership, AI systems, product metrics and safer releases.",
+          type: "Blog",
+        }
+      : getPage(route);
   const title = page
     ? page.title + " | Zakaria Louada"
     : book
@@ -54,12 +65,23 @@ function metadata(route: string) {
       : "Explore Engineering Judgment and The AI-Native CTO by Zakaria Louada. Preview practical workflows for teams shipping software with AI and choose a digital edition.");
   const url = origin + route;
   const image =
-    origin + (book ? "/" + book.img + ".png" : "/zakaria-louada.jpg");
+    origin +
+    (post
+      ? "/" + post.image + ".webp"
+      : book
+        ? "/" + book.img + ".png"
+        : "/zakaria-louada.jpg");
   const schema = page
     ? {
         "@type": page.type,
         name: title,
         headline: page.title,
+        ...(post
+          ? {
+              articleSection: post.category,
+              isBasedOn: origin + "/e-books/ai-native-cto",
+            }
+          : {}),
         url,
         author,
         description,
@@ -102,21 +124,29 @@ function metadata(route: string) {
             ? "book"
             : home
               ? "profile"
-              : page?.type === "Article"
+              : post || page?.type === "Article"
                 ? "article"
                 : "website"
         }
       />
       <meta property="og:url" content={url} />
       <meta property="og:image" content={image} />
-      <meta property="og:image:width" content={book ? "1005" : "1200"} />
-      <meta property="og:image:height" content={book ? "566" : "630"} />
+      <meta
+        property="og:image:width"
+        content={post ? "1672" : book ? "1005" : "1200"}
+      />
+      <meta
+        property="og:image:height"
+        content={post ? "941" : book ? "566" : "630"}
+      />
       <meta
         property="og:image:alt"
         content={
-          book
-            ? book.title + " by Zakaria Louada"
-            : "Zakaria Louada, Fractional CTO and Economic Systems Strategist"
+          post
+            ? post.alt
+            : book
+              ? book.title + " by Zakaria Louada"
+              : "Zakaria Louada, Fractional CTO and Economic Systems Strategist"
         }
       />
       <script
@@ -136,6 +166,8 @@ export function renderPages(template: string) {
   const routes = [
     "/",
     ...Object.keys(pagesByRoute),
+    "/blog",
+    ...posts.map(postPath),
     "/e-books",
     ...books.map(bookPath),
   ];

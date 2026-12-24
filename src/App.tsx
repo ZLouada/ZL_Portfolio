@@ -1,3 +1,5 @@
+import { Journal, PostGrid } from "./Journal";
+import { posts, postPath } from "./posts";
 import { getPage, socials } from "./pagesConfig";
 import { PortfolioPage } from "./Pages";
 import Bookstore from "./Bookstore";
@@ -21,6 +23,7 @@ const nav = {
   "/#work": "Work",
   "/experience": "Experience",
   "/case-studies": "Case studies",
+  "/blog": "Blog",
   "/resources": "Resources",
   "/e-books": "Books",
   "/#profile": "About",
@@ -78,14 +81,16 @@ function Clock() {
 function Hero({ paused }: { paused: boolean }) {
   const [index, setIndex] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ index, paused });
+  const state = useRef({ index: Math.max(0, index - 1), paused });
   useEffect(() => {
-    state.current.index = index;
+    state.current.index = Math.max(0, index - 1);
     state.current.paused = paused;
   }, [index, paused]);
+  const showSculpture = index !== 0;
   useEffect(() => {
     let dispose: () => void;
     let active = true;
+    if (!showSculpture) return;
     import("./sculpture").then(({ mount }) => {
       if (active) dispose = mount(canvas.current, state.current);
     });
@@ -93,65 +98,82 @@ function Hero({ paused }: { paused: boolean }) {
       active = false;
       dispose?.();
     };
-  }, []);
+  }, [showSculpture]);
   return (
     <section className="hero">
+      <h1>
+        <b>
+          Zakaria Louada<em>.</em>
+        </b>
+      </h1>
       <div className="intro">
+        <p>
+          Fractional CTO <em>&amp;</em> Economic Systems Strategist
+        </p>
         <div className="status mono">
           <i />
           Available for work
         </div>
-        <h1>
-          <span>
-            <b>Zakaria</b>
-          </span>{" "}
-          <span>
-            <b>
-              Louada<em>.</em>
-            </b>
-          </span>
-        </h1>
-        <p>
-          Fractional CTO &amp; Economic
-          <br />
-          Systems Strategist
-        </p>
-      </div>
-      <div className="art" aria-hidden="true">
-        <div className="shadow" />
-        <img src={`/form-${index}.webp`} alt="" />
-        <canvas ref={canvas} />
-        <Plus />
-        <Plus />
-        <Plus />
-        <Plus />
-      </div>
-      <div className="baseline mono">
-        <a href="#work" aria-label="Scroll to work">
-          <span className="circle">
-            <ArrowDown />
-          </span>
-          Scroll to explore
-        </a>
         <Clock />
-        <div className="switch">
-          <span key={index} aria-live="polite">
-            <em>Fig. 0{index + 1}</em> / {["Helix", "Wave", "Orbit"][index]}
-          </span>
-          <button
-            className="circle"
-            aria-label="Previous sculpture"
-            onClick={() => setIndex((index + 2) % 3)}
-          >
-            <ArrowLeft />
-          </button>
-          <button
-            className="circle"
-            aria-label="Next sculpture"
-            onClick={() => setIndex((index + 1) % 3)}
-          >
-            <ArrowRight />
-          </button>
+      </div>
+      <div className="landscape">
+        <img
+          className="atlas"
+          src="/atlas.webp"
+          width="2172"
+          height="724"
+          alt=""
+        />
+        {index === 0 ? (
+          <div className="sun" aria-hidden="true">
+            <svg viewBox="-100 -100 200 200">
+              <circle r="100" fill="currentColor" />
+              {Array.from({ length: 39 }, (_, i) => (
+                <ellipse
+                  key={i}
+                  rx={Math.sqrt(1 - Math.pow((i - 19) / 20, 2)) * 100}
+                  ry={13 * (1 - Math.pow((i - 19) / 20, 2))}
+                  cy={(i - 19) * 4.9}
+                  fill="none"
+                  stroke="white"
+                  strokeWidth=".42"
+                />
+              ))}
+            </svg>
+          </div>
+        ) : (
+          <div className="art" aria-hidden="true">
+            <img src={`/form-${index - 1}.webp`} alt="" />
+            <canvas ref={canvas} />
+          </div>
+        )}
+        <div className="baseline mono">
+          <a href="#work">
+            <span className="circle">
+              <ArrowDown />
+            </span>
+            Scroll to explore
+          </a>
+          <div className="switch">
+            <span key={index} aria-live="polite">
+              {["Atlas", "Helix", "Wave", "Orbit"][index]} &nbsp; 0{index + 1} /
+              04
+            </span>
+            <button
+              className="circle"
+              aria-label="Previous sculpture"
+              onClick={() => setIndex((index + 3) % 4)}
+            >
+              <ArrowLeft />
+            </button>
+            <button
+              className="circle"
+              aria-label="Next sculpture"
+              onClick={() => setIndex((index + 1) % 4)}
+            >
+              <ArrowRight />
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -236,9 +258,12 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
     .join("/");
   const book = books.find((item) => bookPath(item) === "/" + path);
   const store = path === "e-books" || Boolean(book);
+  const post = posts.find((item) => postPath(item) === "/" + path);
+  const journal = path === "blog" || Boolean(post);
   const page = getPage("/" + path);
   const [menu, setMenu] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [motionChosen, setMotionChosen] = useState(false);
   useEffect(() => {
     setPaused(matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
@@ -260,6 +285,7 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
     return () => observer.disconnect();
   }, [path]);
   if (
+    !journal &&
     !store &&
     !page &&
     path &&
@@ -277,14 +303,17 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
       </main>
     );
   return (
-    <div id="top" className={paused ? "paused" : ""}>
+    <div
+      id="top"
+      className={paused ? "paused" : motionChosen ? "motion-enabled" : ""}
+    >
       <header
         onKeyDown={(e) => {
           if (e.key === "Escape") setMenu(false);
         }}
       >
         <a
-          href={store || page ? "/" : "#top"}
+          href={journal || store || page ? "/" : "#top"}
           aria-label="Zakaria Louada home"
           onClick={() => setMenu(false)}
         >
@@ -296,7 +325,9 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
               key={id}
               href={id}
               aria-current={
-                "/" + path === id || (store && id === "/e-books")
+                "/" + path === id ||
+                (journal && id === "/blog") ||
+                (store && id === "/e-books")
                   ? "location"
                   : undefined
               }
@@ -310,7 +341,10 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
         <div className="actions">
           <button
             aria-label={paused ? "Play motion" : "Pause motion"}
-            onClick={() => setPaused(!paused)}
+            onClick={() => {
+              setMotionChosen(true);
+              setPaused(!paused);
+            }}
           >
             {paused ? <Play /> : <Pause />}
           </button>
@@ -327,7 +361,9 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
           </button>
         </div>
       </header>
-      {page ? (
+      {journal ? (
+        <Journal post={post} />
+      ) : page ? (
         <PortfolioPage page={page} />
       ) : store ? (
         <Bookstore book={book} />
@@ -351,8 +387,17 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
             ))}
           </section>
 
+          <section id="writing">
+            <div className="writing-heading">
+              <Heading num="02">Writing</Heading>
+              <a href="/blog">
+                All posts <ArrowUpRight />
+              </a>
+            </div>
+            <PostGrid />
+          </section>
           <section id="advisory">
-            <Heading num="02">Expertise</Heading>
+            <Heading num="03">Expertise</Heading>
             {expertise.map(([title, body], i) => (
               <details key={title} open={i === 0}>
                 <summary>
@@ -365,7 +410,7 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
             ))}
           </section>
           <section id="books">
-            <Heading num="03">E-books</Heading>
+            <Heading num="04">E-books</Heading>
             <div className="shelf">
               {books.map((book) => (
                 <article key={book.slug}>
@@ -390,7 +435,7 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
             </div>
           </section>
           <section id="profile">
-            <Heading num="04">About me</Heading>
+            <Heading num="05">About me</Heading>
             <div className="bio">
               I’m Zakaria, co-founder and CTO of{" "}
               <a href="/experience">PontLook</a> and a fractional CTO based in{" "}

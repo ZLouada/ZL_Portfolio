@@ -1,3 +1,4 @@
+import { PostGrid } from "./Journal";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
 import { books, bookPath } from "./books";
@@ -33,7 +34,14 @@ function Experience() {
     <>
       {roles.map((role) => (
         <div className="venture position" key={role.company}>
-          <Ribbon />
+          <div className="brand-panel">
+            <img
+              width="850"
+              height="850"
+              src="/pontlook.webp"
+              alt="PontLook logo"
+            />
+          </div>
           <div>
             <div className="mono">
               {role.dates} · {role.title}
@@ -163,17 +171,23 @@ const resources = [
 ];
 function Resources() {
   return (
-    <div className="library">
-      {resources.map((item) => (
-        <a href={item.href} key={item.href} download={item.download}>
-          <em className="mono">{item.type}</em>
-          <h2>{item.title}</h2>
-          <span className="circle">
-            {item.download ? <Download /> : <ArrowUpRight />}
-          </span>
-        </a>
-      ))}
-    </div>
+    <>
+      <PostGrid />
+      <h2 className="library-title">
+        Library<em>.</em>
+      </h2>
+      <div className="library">
+        {resources.map((item) => (
+          <a href={item.href} key={item.href} download={item.download}>
+            <em className="mono">{item.type}</em>
+            <h2>{item.title}</h2>
+            <span className="circle">
+              {item.download ? <Download /> : <ArrowUpRight />}
+            </span>
+          </a>
+        ))}
+      </div>
+    </>
   );
 }
 
