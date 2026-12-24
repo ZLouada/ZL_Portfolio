@@ -86,94 +86,76 @@ function Hero({ paused }: { paused: boolean }) {
     state.current.index = Math.max(0, index - 1);
     state.current.paused = paused;
   }, [index, paused]);
-  const showSculpture = index !== 0;
+  const showKnot = index === 0;
   useEffect(() => {
     let dispose: () => void;
     let active = true;
-    if (!showSculpture) return;
+
     import("./sculpture").then(({ mount }) => {
-      if (active) dispose = mount(canvas.current, state.current);
+      if (active) dispose = mount(canvas.current, state.current, showKnot);
     });
     return () => {
       active = false;
       dispose?.();
     };
-  }, [showSculpture]);
+  }, [showKnot]);
   return (
     <section className="hero">
-      <h1>
-        <b>
-          Zakaria Louada<em>.</em>
-        </b>
-      </h1>
-      <div className="intro">
-        <p>
-          Fractional CTO <em>&amp;</em> Economic Systems Strategist
-        </p>
-        <div className="status mono">
-          <i />
-          Available for work
+      <div className="poster">
+        <h1>
+          <span>Zakaria</span>{" "}
+          <span>
+            Louada<em>.</em>
+          </span>
+        </h1>
+        <div
+          className="art"
+          key={showKnot ? "knot" : "stack"}
+          aria-hidden="true"
+        >
+          <img
+            src={showKnot ? "/knot.webp" : `/form-${index - 1}.webp`}
+            alt=""
+          />
+          <canvas ref={canvas} />
         </div>
-        <Clock />
+        <div className="status mono">
+          <i /> Available for work
+        </div>
+        <p>
+          Fractional CTO <em>&amp;</em>
+          <br />
+          Economic Systems
+          <br />
+          Strategist
+        </p>
       </div>
-      <div className="landscape">
-        <img
-          className="atlas"
-          src="/atlas.webp"
-          width="2172"
-          height="724"
-          alt=""
-        />
-        {index === 0 ? (
-          <div className="sun" aria-hidden="true">
-            <svg viewBox="-100 -100 200 200">
-              <circle r="100" fill="currentColor" />
-              {Array.from({ length: 39 }, (_, i) => (
-                <ellipse
-                  key={i}
-                  rx={Math.sqrt(1 - Math.pow((i - 19) / 20, 2)) * 100}
-                  ry={13 * (1 - Math.pow((i - 19) / 20, 2))}
-                  cy={(i - 19) * 4.9}
-                  fill="none"
-                  stroke="white"
-                  strokeWidth=".42"
-                />
-              ))}
-            </svg>
-          </div>
-        ) : (
-          <div className="art" aria-hidden="true">
-            <img src={`/form-${index - 1}.webp`} alt="" />
-            <canvas ref={canvas} />
-          </div>
-        )}
-        <div className="baseline mono">
-          <a href="#work">
-            <span className="circle">
-              <ArrowDown />
-            </span>
-            Scroll to explore
-          </a>
-          <div className="switch">
-            <span key={index} aria-live="polite">
-              {["Atlas", "Helix", "Wave", "Orbit"][index]} &nbsp; 0{index + 1} /
-              04
-            </span>
-            <button
-              className="circle"
-              aria-label="Previous sculpture"
-              onClick={() => setIndex((index + 3) % 4)}
-            >
-              <ArrowLeft />
-            </button>
-            <button
-              className="circle"
-              aria-label="Next sculpture"
-              onClick={() => setIndex((index + 1) % 4)}
-            >
-              <ArrowRight />
-            </button>
-          </div>
+      <div className="baseline mono">
+        <a href="#work">
+          <span className="circle">
+            <ArrowDown />
+          </span>
+          Scroll to explore
+        </a>
+        <Clock />
+        <div className="switch">
+          <span key={index} aria-live="polite">
+            {["Knot", "Helix", "Wave", "Orbit"][index]} &nbsp; 0{index + 1} / 04
+          </span>
+          <button
+            className="circle"
+            aria-label="Previous sculpture"
+            onClick={() => setIndex((index + 3) % 4)}
+          >
+            <ArrowLeft />
+          </button>
+          <button
+            className="circle"
+            aria-label="Next sculpture"
+            onClick={() => setIndex((index + 1) % 4)}
+          >
+            <ArrowRight />
+          </button>
         </div>
       </div>
     </section>

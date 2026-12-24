@@ -1,3 +1,4 @@
+@import "@fontsource/anton/latin-400.css";
 :root {
   --blue: #1344ff;
   --ink: #090909;
@@ -189,11 +190,6 @@ h1 {
   letter-spacing: -0.087em;
   line-height: 0.88;
   margin: 2.4vw 0;
-}
-h1 b {
-  font-weight: inherit;
-  display: block;
-  animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.23, 1) both;
 }
 @keyframes rise {
   from {
@@ -785,129 +781,110 @@ header nav {
   left: 47%;
 }
 .hero {
-  margin: 0;
-}
-.hero h1 {
-  font-size: 14.45vw;
-  line-height: 1.13;
-  margin: 1.2vw 0 0;
-  letter-spacing: -0.09em;
-  text-align: center;
-  overflow: hidden;
-  white-space: nowrap;
-}
-.hero b {
-  padding-right: 0.055em;
-}
-.intro {
-  margin: 1vw var(--side) 2.25vw;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1em;
+  flex-direction: column;
+  min-height: calc(100svh - clamp(78px, 6.6vw, 115px));
 }
-.intro p {
-  font-size: clamp(18px, 1.95vw, 42px);
-  font-weight: 530;
-  letter-spacing: -0.055em;
-}
-.intro p em {
-  font-weight: 480;
-}
-.intro .status {
-  margin-left: auto;
-  margin-right: 4vw;
-}
-.intro .clock {
-  font-size: clamp(11px, 0.9vw, 16px);
-  font-family: monospace;
-  text-transform: uppercase;
-}
-.landscape {
+.poster {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  height: clamp(25vw, calc(100svh - 23.25vw - clamp(78px, 6.6vw, 115px)), 48vw);
-  background: #ddd;
-  display: grid;
-  place-items: center;
-  animation: openLandscape 1.1s cubic-bezier(0.18, 0.69, 0.2, 1) both;
+  flex: 1;
+  min-height: 35vw;
 }
-@keyframes openLandscape {
-  from {
-    clip-path: inset(0 50%);
-  }
-  to {
-    clip-path: inset(0);
-  }
+.poster h1 {
+  font:
+    400 min(18.9vw, 32svh)/1.03 Anton,
+    sans-serif;
+  letter-spacing: -0.011em;
+  text-transform: uppercase;
+  margin: 0;
 }
-.atlas {
-  width: 100%;
-  height: 100%;
+.poster h1 span {
   position: absolute;
-  object-fit: cover;
-  z-index: -2;
-  animation: panorama 24s alternate infinite ease-in-out;
-}
-@keyframes panorama {
-  to {
-    transform: scale(1.085);
-  }
-}
-.landscape:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 65%, #0008);
-  z-index: -1;
-}
-.sun,
-.art {
-  width: min(30vw, 44vh);
-  aspect-ratio: 1;
-  position: absolute;
-  top: 46%;
-  translate: 0 -50%;
-  animation: levitate 6s infinite ease-in-out alternate;
-}
-.sun {
-  color: #073cff;
-  overflow: hidden;
-  border-radius: 50%;
-  background: currentColor;
-  width: min(25vw, 38vh);
-}
-.sun svg {
   display: block;
-  width: 100%;
-  animation: orbit 32s infinite linear;
+  white-space: nowrap;
+  z-index: 2;
+  -webkit-text-stroke: 0.02em white;
+  paint-order: stroke fill;
+  animation: posterIn 0.95s cubic-bezier(0.2, 0.7, 0.15, 1) both;
 }
-@keyframes orbit {
+.poster h1 span:first-child {
+  top: 6%;
+  left: -0.018em;
+}
+.poster h1 span:last-child {
+  bottom: 4%;
+  right: 0.005em;
+  z-index: 2;
+  animation-delay: 0.12s;
+}
+.poster h1 em {
+  color: var(--blue);
+}
+@keyframes posterIn {
+  from {
+    clip-path: inset(100% 0 0);
+    transform: translateY(10%);
+  }
   to {
-    transform: rotate(360deg);
+    clip-path: inset(-10%);
+    transform: none;
   }
 }
-@keyframes levitate {
+.poster .status {
+  position: absolute;
+  right: 0.4vw;
+  top: 10%;
+  z-index: 2;
+}
+.poster p {
+  position: absolute;
+  left: 0;
+  bottom: 8%;
+  font-size: clamp(22px, 2.35vw, 46px);
+  font-weight: 510;
+  line-height: 1.04;
+  letter-spacing: -0.06em;
+  animation: enter 0.7s both;
+  z-index: 2;
+}
+.art {
+  position: absolute;
+  top: 50%;
+  left: 51%;
+  translate: -50% -50%;
+  width: min(41vw, 66svh);
+  aspect-ratio: 1;
+  z-index: 1;
+  pointer-events: none;
+  animation: knot-in 1.25s cubic-bezier(0.15, 0.8, 0.25, 1) both;
+}
+@keyframes knot-in {
+  from {
+    transform: rotate(-40deg) scale(0.1);
+    opacity: 0;
+  }
   to {
-    translate: 0 -56%;
+    transform: none;
+    opacity: 1;
   }
 }
 .baseline {
+  padding: 1.5vw 0 2vw;
+  position: relative;
+}
+.baseline a .circle {
+  color: var(--blue);
+  border-color: currentColor;
+}
+.baseline a:hover .circle {
+  color: white;
+}
+.clock {
   position: absolute;
-  bottom: 2vw;
-  left: var(--side);
-  right: var(--side);
-  color: white;
-}
-.baseline .circle {
-  border-color: #fffa;
-  backdrop-filter: blur(6px);
-}
-.baseline a {
-  gap: 12px;
-}
-.baseline a:hover {
-  color: white;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 .brand-panel {
   background: #f6f6f6;
@@ -1054,12 +1031,6 @@ header nav {
     gap: 1.2vw;
     font-size: 1.42vw;
   }
-  .intro .status {
-    margin-right: 1vw;
-  }
-  .intro p {
-    font-size: 2.12vw;
-  }
 }
 @media (max-width: 760px) {
   :root {
@@ -1069,56 +1040,50 @@ header nav {
     max-height: calc(100svh - 72px);
     overflow: auto;
   }
-  .hero h1 {
-    font-size: 27.1vw;
-    text-align: left;
-    white-space: normal;
-    line-height: 0.9;
-    letter-spacing: -0.094em;
-    padding: 0.08em 0 0.1em;
-    margin: 6vw 0 0 3.7vw;
+  .hero {
+    min-height: calc(100svh - 72px);
   }
-  .intro {
-    flex-wrap: wrap;
-    margin: 3vw var(--side) 7vw;
-    gap: 5vw 1vw;
+  .poster {
+    min-height: 132vw;
+    margin: 0;
   }
-  .intro p {
-    font-size: 5.95vw;
-    max-width: 20em;
+  .poster h1 {
+    font-size: 27.9vw;
+    line-height: 1.05;
+  }
+  .poster h1 span:first-child {
+    top: 10%;
+  }
+  .poster h1 span:last-child {
+    bottom: 16%;
+  }
+  .poster .status {
+    top: 4%;
+    left: 0;
+  }
+  .poster p {
+    bottom: 2%;
+    font-size: 5vw;
     line-height: 1.12;
   }
-  .intro .status {
-    margin: 0;
-    gap: 8px;
+  .poster p br:first-of-type {
+    display: none;
   }
-  .intro .clock {
-    font-size: 10px;
-    gap: 6px;
-  }
-  .clock svg {
-    width: 14px;
-  }
-  .landscape {
-    height: clamp(75vw, calc(100svh - 90px - 89vw), 119vw);
-  }
-  .atlas {
-    width: 185%;
-    object-position: 42% center;
-  }
-  .sun {
-    width: min(49vw, 36svh);
-    top: 41%;
+  .poster p em {
+    margin-right: 0.2em;
   }
   .art {
-    width: min(62vw, 46svh);
-    top: 41%;
+    width: min(82vw, 46svh);
+    top: 46%;
   }
   .baseline {
-    bottom: 5vw;
+    padding: 4vw 0 6vw;
   }
   .baseline a {
     font-size: 0;
+  }
+  .clock {
+    display: none;
   }
   .switch {
     gap: 6px;
@@ -1173,5 +1138,14 @@ header nav {
   #top:not(.motion-enabled) * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (min-width: 761px) and (max-aspect-ratio: 11/10) {
+  .art {
+    width: 60vw;
+  }
+  .poster h1 {
+    font-size: 21vw;
   }
 }
