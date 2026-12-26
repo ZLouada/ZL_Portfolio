@@ -16,6 +16,15 @@ const author = {
   sameAs: [...Object.values(socials), "https://huggingface.co/ZLouada"],
 };
 
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": origin + "/#website",
+  url: origin + "/",
+  name: author.name,
+  publisher: { "@id": author["@id"] },
+};
+
 function bookData(book: Book) {
   return {
     "@type": "Book",
@@ -85,6 +94,7 @@ function metadata(route: string) {
             "@type": "ProfilePage",
             url,
             name: title,
+            isPartOf: { "@id": website["@id"] },
             mainEntity: author,
             mentions: books.map(bookData),
           }
@@ -140,6 +150,12 @@ function metadata(route: string) {
               : "Zakaria Louada, Fractional CTO and Economic Systems Strategist"
         }
       />
+      {home && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }}
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
