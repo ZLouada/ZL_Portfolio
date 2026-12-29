@@ -1,0 +1,254 @@
+/* Each document remains a navigable, prerendered page. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) {
+    animation-duration: 0.74s;
+    animation-timing-function: cubic-bezier(0.76, 0, 0.16, 1);
+  }
+  ::view-transition-image-pair(root) {
+    background: var(--blue);
+  }
+  ::view-transition-old(root) {
+    animation: page-out 0.62s cubic-bezier(0.7, 0, 0.3, 1) both;
+  }
+  ::view-transition-new(root) {
+    animation: page-in 0.7s 0.055s cubic-bezier(0.7, 0, 0.14, 1) both;
+  }
+  @keyframes page-out {
+    to {
+      transform: translateY(-12%) scale(0.955);
+      clip-path: inset(0 0 100%);
+    }
+  }
+  @keyframes page-in {
+    from {
+      transform: translateY(8%);
+      clip-path: inset(100% 0 0);
+    }
+    to {
+      transform: none;
+      clip-path: inset(0);
+    }
+  }
+}
+
+header nav a,
+.talk {
+  overflow: hidden;
+}
+.roll,
+.talk span {
+  display: inline-block;
+  position: relative;
+  transition: transform 0.62s var(--ease);
+}
+.roll {
+  line-height: 1.5;
+}
+.roll:after,
+.talk span:after {
+  content: attr(data-copy);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  transform: skewY(6deg);
+  transform-origin: left;
+  transition: transform 0.56s var(--ease);
+}
+@media (hover: hover) {
+  nav a:hover .roll,
+  .talk:hover span {
+    transform: translateY(-100%);
+  }
+  nav a:hover .roll:after,
+  .talk:hover span:after {
+    transform: skewY(0deg);
+  }
+  .brand:hover {
+    transform: translateX(4px) skewX(-6deg);
+  }
+  .cta:hover {
+    transform: translateY(-3px);
+  }
+  .text-link {
+    position: relative;
+  }
+  .text-link:after {
+    content: "";
+    position: absolute;
+    height: 2px;
+    inset: auto 0 -1px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s var(--ease);
+  }
+  :hover.text-link:after {
+    transform-origin: left;
+    transform: scaleX(1);
+  }
+}
+
+.section-head h2.seen,
+.editorial h1,
+.store-title h1,
+.reading h1 {
+  animation: heading-in 1s var(--ease) backwards;
+}
+.section-head .seen em,
+.editorial h1 em,
+.store-title h1 em {
+  display: inline-block;
+  transform-origin: bottom;
+  animation: dot-in 1s 0.16s var(--ease) backwards;
+}
+@keyframes heading-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 -5% 100%);
+    transform: translateY(0.4em) skewY(3deg);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-15%);
+    transform: none;
+  }
+}
+@keyframes dot-in {
+  0%,
+  35% {
+    transform: translateY(-0.52em);
+    opacity: 0;
+  }
+  65%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  82% {
+    transform: translateY(-0.11em);
+  }
+}
+.project.seen:nth-child(2),
+.listing.seen:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.project.seen .project-art,
+.story.seen > div,
+.listing.seen .stage,
+.reading > img.seen {
+  animation: frame-in 1.05s var(--ease) backwards;
+}
+.project.seen:nth-child(2) .project-art,
+.listing.seen:nth-child(2) .stage {
+  animation-delay: 0.14s;
+}
+@keyframes frame-in {
+  from {
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+  }
+  to {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+.seen .volume img {
+  animation: book-in 1.25s var(--ease) backwards;
+}
+@keyframes book-in {
+  from {
+    transform: translateY(8%) rotateY(-35deg) rotateX(19deg);
+  }
+}
+.gallery.seen .figure {
+  animation: assemble 1.4s var(--ease) backwards;
+}
+.seen .intro,
+.seen .method {
+  animation: enter 0.9s 0.08s var(--ease) backwards;
+}
+.method:nth-of-type(2) {
+  animation-delay: 0.18s;
+}
+.method:nth-of-type(3) {
+  animation-delay: 0.26s;
+}
+footer.seen .talk span {
+  animation: enter 0.85s 0.15s var(--ease) backwards;
+}
+footer.seen .talk svg {
+  animation: assemble 0.85s 0.24s var(--ease) backwards;
+}
+
+/* Keep scroll distances native. Motion follows the element through the viewport. */
+@supports (animation-timeline: view()) {
+  .hero:not(:fullscreen) {
+    view-timeline-name: --hero;
+  }
+  .hero:not(:fullscreen) h1 {
+    transform-origin: center bottom;
+    animation: title-exit linear both;
+    animation-timeline: --hero;
+    animation-range: exit 0% exit 40%;
+  }
+  .hero:not(:fullscreen) video {
+    animation: dolly linear both;
+    animation-timeline: --hero;
+    animation-range: exit 0% exit 90%;
+  }
+  .project-art img,
+  .brand-panel img {
+    animation: parallax linear both;
+    animation-timeline: view();
+    animation-range: entry 0% exit 100%;
+  }
+  .blueprint {
+    view-timeline-name: --method;
+  }
+  .diagram {
+    animation:
+      diagram-scroll linear both,
+      assemble 0.8s var(--ease) backwards;
+    animation-timeline: --method, auto;
+  }
+  @keyframes diagram-scroll {
+    from {
+      rotate: -65deg;
+    }
+    to {
+      rotate: 65deg;
+    }
+  }
+  @keyframes title-exit {
+    to {
+      transform: translateY(-28%) scale(0.93);
+      opacity: 0;
+    }
+  }
+  @keyframes dolly {
+    to {
+      transform: translateY(7%) scale(1.35);
+    }
+  }
+  @keyframes parallax {
+    from {
+      translate: 0 -7%;
+    }
+    to {
+      translate: 0 7%;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .roll {
+    line-height: 1.2;
+    vertical-align: top;
+  }
+}
+#top.motion-enabled .word span,
+#top.motion-enabled .signature,
+#top.motion-enabled .cinema,
+#top.motion-enabled .baseline {
+  animation: none;
+}
+:root:has(#top.paused) {
+  scroll-behavior: auto;
+}

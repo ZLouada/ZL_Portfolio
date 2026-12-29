@@ -18,8 +18,12 @@ function Cover({ book, lazy = false }: { book: Book; lazy?: boolean }) {
   return (
     <div
       className={"stage " + book.img}
+      style={{ viewTransitionName: "cover-" + book.img }}
       onPointerMove={tilt}
-      onPointerLeave={(e) => e.currentTarget.removeAttribute("style")}
+      onPointerLeave={(e) => {
+        e.currentTarget.style.removeProperty("--lift");
+        e.currentTarget.style.removeProperty("--tilt");
+      }}
     >
       <div className="volume">
         <img

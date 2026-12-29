@@ -4,6 +4,8 @@ import "@fontsource-variable/inter/index.css";
 import "./index.css";
 import "./store.css";
 import "./hero.css";
+import "./home.css";
+import "./motion.css";
 import App from "./App";
 const root = document.getElementById("root")!;
 const app = (

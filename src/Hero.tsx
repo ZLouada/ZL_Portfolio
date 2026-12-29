@@ -1,204 +1,244 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, Globe2, Plus } from "lucide-react";
+import { ArrowDown, Maximize, Minimize, Pause, Play } from "lucide-react";
 
-const forms = ["Rotor", "Knot", "Helix", "Wave", "Orbit"];
-
-function Clock() {
-  const [time, setTime] = useState("--:--:--");
-  useEffect(() => {
-    const format = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Africa/Casablanca",
-      timeStyle: "medium",
-    });
-    const update = () => setTime(format.format(new Date()));
-    update();
-    const id = setInterval(update, 1000);
-    return () => clearInterval(id);
-  }, []);
+function Burst() {
   return (
-    <span className="clock">
-      <Globe2 size={18} /> Casablanca, MA <time>{time}</time>
-    </span>
-  );
-}
-
-function Sculpture({
-  index,
-  paused,
-  change,
-}: {
-  index: number;
-  paused: boolean;
-  change: (delta: number) => void;
-}) {
-  const swipeStart = useRef<number | null>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ index: 0, paused });
-  const knot = index === 1;
-  const rotor = index === 0;
-  useEffect(() => {
-    state.current.index = Math.max(0, index - 2);
-    state.current.paused = paused;
-  }, [index, paused]);
-  useEffect(() => {
-    if (rotor) return;
-    let dispose: () => void;
-    let active = true;
-    import("./sculpture").then(({ mount }) => {
-      if (active) dispose = mount(canvas.current, state.current, knot);
-    });
-    return () => {
-      active = false;
-      dispose?.();
-    };
-  }, [rotor, knot]);
-
-  return (
-    <div
-      className="figure"
-      aria-hidden="true"
-      onPointerDown={(event) => {
-        if (!event.isPrimary || event.button !== 0) return;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        swipeStart.current = event.clientX;
-      }}
-      onLostPointerCapture={() => {
-        swipeStart.current = null;
-      }}
-      onPointerUp={(event) => {
-        if (!event.isPrimary || swipeStart.current === null) return;
-        const distance = event.clientX - swipeStart.current;
-        if (Math.abs(distance) > 48) change(distance < 0 ? 1 : -1);
-        swipeStart.current = null;
-      }}
-    >
-      <div
-        key={rotor ? "rotor" : knot ? "knot" : "stack"}
-        className={rotor ? "rotor" : "art"}
-      >
-        {rotor ? (
-          <img src="/rotor.webp" width="1254" height="1254" alt="" />
-        ) : (
-          <>
-            <img src={knot ? "/knot.webp" : `/form-${index - 2}.webp`} alt="" />
-            <canvas ref={canvas} />
-          </>
-        )}
-      </div>
-      <Plus className="mark tl" />
-      <Plus className="mark tr" />
-      <Plus className="mark bl" />
-      <Plus className="mark br" />
-    </div>
-  );
-}
-
-export function Burst() {
-  return (
-    <svg
-      className="burst"
-      viewBox="0 0 100 100"
-      fill="currentColor"
-      aria-hidden="true"
-    >
+    <svg className="burst" viewBox="0 0 100 100" aria-hidden="true">
       {Array.from({ length: 12 }, (_, i) => (
         <path
           key={i}
           transform={`rotate(${i * 30} 50 50)`}
-          d="M44 0H56V51H44Z"
+          d="M44 0h12v51H44z"
+          fill="currentColor"
         />
       ))}
     </svg>
   );
 }
 
-export function Hero({ paused }: { paused: boolean }) {
-  const [index, setIndex] = useState(0);
-  const change = (delta: number) =>
-    setIndex((i) => (i + delta + forms.length) % forms.length);
+export type Motion = { paused: boolean; toggle: () => void };
+const duration = 12;
+const timestamp = (seconds: number) =>
+  "00:" + Math.floor(seconds).toString().padStart(2, "0");
+
+function Transport({
+  paused,
+  toggle,
+  video,
+  expanded,
+  onExpand,
+}: Motion & {
+  video: React.RefObject<HTMLVideoElement>;
+  expanded: boolean;
+  onExpand: () => void;
+}) {
+  const [time, setTime] = useState(0);
+  useEffect(() => {
+    const movie = video.current;
+    function update() {
+      setTime(movie.currentTime);
+    }
+    movie.addEventListener("timeupdate", update);
+    return () => movie.removeEventListener("timeupdate", update);
+  }, [video]);
   return (
-    <section className="hero">
-      <div
-        className="poster"
-        onPointerMove={(event) => {
-          if (index !== 0 || paused || event.pointerType === "touch") return;
-          const { left, top, width, height } =
-            event.currentTarget.getBoundingClientRect();
-          event.currentTarget.style.setProperty(
-            "--mx",
-            String((event.clientX - left) / width - 0.5),
-          );
-          event.currentTarget.style.setProperty(
-            "--my",
-            String((event.clientY - top) / height - 0.5),
-          );
-        }}
-        onPointerLeave={(event) => event.currentTarget.removeAttribute("style")}
+    <div className="transport" role="group" aria-label="Film controls">
+      <button
+        type="button"
+        className="film-toggle"
+        onClick={toggle}
+        aria-label={paused ? "Play motion" : "Pause motion"}
+        title={paused ? "Play motion" : "Pause motion"}
       >
-        <div className="identity">
-          <div className="status mono">
-            <i /> Available for work
-          </div>
-          <h1>
-            <span>
-              <b>
-                Zak<span>aria</span>
-              </b>
-            </span>{" "}
-            <span>
-              <b>
-                Louada<em>.</em>
-              </b>
-            </span>
-          </h1>
-          <div className="role">
-            <Burst />
-            <p>
-              Fractional CTO &amp;
-              <br />
-              Economic Systems Strategist
-            </p>
-          </div>
+        {paused ? <Play /> : <Pause />}
+      </button>
+      <span className="film-time">{timestamp(time)}</span>
+      <div className="time-track">
+        <div className="ticks">
+          <div style={{ width: `${(100 * time) / duration}%` }} />
         </div>
-        <Sculpture index={index} paused={paused} change={change} />
+        <input
+          aria-label="Film position"
+          aria-valuetext={timestamp(time) + " of 00:12"}
+          type="range"
+          min="0"
+          max={duration}
+          step="0.1"
+          value={time}
+          onChange={(event) => {
+            const movie = video.current;
+            const target = event.target.valueAsNumber;
+            if (movie.preload === "none" && !movie.readyState)
+              movie.preload = "auto";
+            movie.currentTime = target;
+            setTime(target);
+          }}
+        />
       </div>
-      <div className="baseline mono">
-        <a href="#work" aria-label="Scroll to explore">
-          <span className="circle">
-            <ArrowDown />
-          </span>
-          <span>Scroll to explore</span>
-        </a>
-        <Clock />
-        <div
-          className="switch"
-          role="group"
-          aria-label="Sculptures"
-          onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") change(-1);
-            if (e.key === "ArrowRight") change(1);
+      <span className="film-time">{timestamp(duration)}</span>
+      <button
+        title={expanded ? "Exit full screen" : "Full screen"}
+        aria-label={expanded ? "Exit full screen" : "Full screen"}
+        onClick={onExpand}
+        className="expand"
+      >
+        {expanded ? <Minimize /> : <Maximize />}
+      </button>
+    </div>
+  );
+}
+
+function Name({ text }: { text: string }) {
+  return (
+    <span className="word">
+      {text.split("").map((letter, i) => (
+        <span
+          key={i}
+          style={{
+            animationDelay: (i + (text === "Louada" ? 5 : 0)) * 36 + "ms",
           }}
         >
-          <span aria-live="polite">
-            <em>Fig. 0{index + 1}</em>
-            <span className="dash" />
-            {forms[index]}
+          {letter}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function Hero({ paused, toggle }: Motion) {
+  const video = useRef<HTMLVideoElement>(null);
+  const hero = useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const movie = video.current;
+    if (paused) {
+      movie.pause();
+      return;
+    }
+    let visible = false;
+    let disposed = false;
+    function sync() {
+      if (disposed) return;
+      if (!visible || document.hidden) movie.pause();
+      else
+        movie.play().catch((error) => {
+          if (!disposed && error.name !== "AbortError") setBlocked(true);
+        });
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.intersectionRatio >= 0.01;
+        sync();
+      },
+      { threshold: 0.01 },
+    );
+    observer.observe(movie);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [paused]);
+
+  useEffect(() => {
+    function syncScreen() {
+      setExpanded(document.fullscreenElement === hero.current);
+    }
+    document.addEventListener("fullscreenchange", syncScreen);
+    return () => document.removeEventListener("fullscreenchange", syncScreen);
+  }, []);
+
+  function playPause() {
+    if (failed) video.current.load();
+    if (paused || !blocked) toggle();
+    if (paused || blocked) video.current.play().catch(() => setBlocked(true));
+    else video.current.pause();
+  }
+
+  async function expand() {
+    if (document.fullscreenElement) return document.exitFullscreen();
+    const movie = video.current as HTMLVideoElement & {
+      webkitEnterFullscreen?: () => void;
+    };
+    if (hero.current.requestFullscreen) {
+      try {
+        await hero.current.requestFullscreen();
+        return;
+      } catch {
+        /* Fall back to the native player. */
+      }
+    }
+    if (movie.webkitEnterFullscreen && movie.readyState > 0)
+      movie.webkitEnterFullscreen();
+    else window.open(movie.currentSrc || "/current.mp4", "_blank", "noopener");
+  }
+
+  return (
+    <section className="hero" ref={hero}>
+      <h1 aria-label="Zakaria Louada">
+        <Name text="Zakaria" /> <Name text="Louada" />
+        <span className="signature">
+          <Burst />
+        </span>
+      </h1>
+      <div className="cinema">
+        <video
+          ref={video}
+          width="1664"
+          height="624"
+          aria-label="Current, a looping animation of interwoven blue ribbons"
+          poster="/current.webp"
+          muted
+          playsInline
+          loop
+          preload="none"
+          disablePictureInPicture
+          onPlaying={() => {
+            setBlocked(false);
+            setFailed(false);
+          }}
+          onError={() => {
+            setFailed(true);
+            setBlocked(true);
+          }}
+        >
+          <source
+            src="/current-small.mp4"
+            type="video/mp4"
+            media="(max-width: 760px)"
+          />
+          <source src="/current.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div className="baseline">
+        <p>
+          Fractional CTO <em>&amp;</em>
+          <br />
+          Economic Systems Strategist
+        </p>
+        <a href="#work" className="scroll-link">
+          <span>
+            <ArrowDown />
+            <ArrowDown />
+          </span>{" "}
+          Scroll to explore
+        </a>
+        {failed && (
+          <span role="status" className="playback-error">
+            Film unavailable. Press play to retry.
           </span>
-          <button
-            className="circle"
-            aria-label="Previous sculpture"
-            onClick={() => change(-1)}
-          >
-            <ArrowLeft />
-          </button>
-          <button
-            className="circle"
-            aria-label="Next sculpture"
-            onClick={() => change(1)}
-          >
-            <ArrowRight />
-          </button>
-        </div>
+        )}
+        <Transport
+          video={video}
+          paused={paused || blocked}
+          toggle={playPause}
+          expanded={expanded}
+          onExpand={expand}
+        />
       </div>
     </section>
   );

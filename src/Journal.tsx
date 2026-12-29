@@ -8,7 +8,7 @@ export function PostGrid({ limit = posts.length }: { limit?: number }) {
     <div className="post-grid">
       {posts.slice(0, limit).map((post, i) => (
         <a key={post.slug} href={postPath(post)} className="story">
-          <div>
+          <div style={{ viewTransitionName: "story-" + post.image }}>
             <img
               src={"/" + post.image + ".webp"}
               width="1672"
@@ -113,6 +113,7 @@ export function Journal({ post }: { post: Post }) {
         </span>
       </div>
       <img
+        style={{ viewTransitionName: "story-" + post.image }}
         src={"/" + post.image + ".webp"}
         alt={post.alt}
         width="1672"

@@ -70,7 +70,7 @@ function metadata(route: string) {
       ? "/" + post.image + ".webp"
       : book
         ? "/" + book.img + ".png"
-        : "/zakaria-louada-rotor.jpg");
+        : "/zakaria-louada-current.jpg");
   const schema = page
     ? {
         "@type": page.type,
