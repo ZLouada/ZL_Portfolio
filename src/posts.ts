@@ -1,4 +1,7 @@
-export const posts = [
+import { books } from "./books";
+import { engineeringPosts } from "./engineeringPosts";
+
+const aiPosts = [
   {
     slug: "the-cost-of-parallel-work",
     title: "When parallel work makes you slower",
@@ -119,6 +122,19 @@ export const posts = [
       ],
     ],
   },
+];
+function postsFrom(
+  entries: typeof aiPosts | typeof engineeringPosts,
+  slug: string,
+) {
+  const book = books.find((item) => item.slug === slug);
+  if (!book) throw new Error("Missing source book " + slug);
+  return entries.map((post) => ({ ...post, book }));
+}
+
+export const posts = [
+  ...postsFrom(engineeringPosts, "engineering-judgment"),
+  ...postsFrom(aiPosts, "ai-native-cto"),
 ];
 export type Post = (typeof posts)[number];
 export const postPath = (post: Post) => "/blog/" + post.slug;

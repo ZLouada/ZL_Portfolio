@@ -1,0 +1,117 @@
+export const engineeringPosts = [
+  {
+    slug: "four-minutes-to-stop-the-press",
+    title: "Four minutes to stop the press",
+    category: "Engineering judgment",
+    image: "press",
+    alt: "A sheet of paper printed with cobalt blue circles winding through steel press rollers",
+    page: "69–70 and 177–182",
+    summary:
+      "A printer has the wrong version of an approved file. Stop the specific run, check the receipt and give verified jobs a way forward. Then fix the rule that let the approval travel to a different file.",
+    description:
+      "At 12:02, a printer calls about a file marked Approved. The press slot closes at 12:06. A delay costs $600. A reprint costs $9,000. What do you say before you put the phone down?",
+    sections: [
+      [
+        "12:02 · The first sentence",
+        "I use this fictional exercise in Engineering Judgment because it’s easy to spend all four minutes doing sensible things that have no effect on the printing press.",
+        "You’re the CTO of Relay, a product agencies use to collect client approvals. The printer has already downloaded a proof called P18. A designer says the last change was a spelling correction. The service that retrieves approval receipts is slow, but the printer can hold this job independently of every other job.",
+        "Take a moment to write the first sentence you’d say. If it starts with an explanation of how the dashboard works, imagine the operator listening with one hand on the controls.",
+        "Here’s mine. “Please hold the run for P18 on this job, confirm the hold with me now, and keep the slot open if you can. I’ll call back by 12:05.”",
+        "I want a reply while we’re still on the phone. The operator may tell me that the file is waiting, that the first sheets are coming off the press, or that someone else now controls the job. Each answer changes what I do next.",
+      ],
+      [
+        "The file that got away",
+        "One possible response is to disable every approval badge in Relay. That takes seconds. You can watch the labels disappear from the screen and feel the satisfaction of having done something decisive.",
+        "Now call the printer. The file is on a local machine. The operator saved a screenshot of the original approval. Neither changed when you switched off the badges.",
+        "This is why I ask for two actions in parallel. Someone contacts the operator who can stop the physical run. Someone else suppresses the questionable signal so the next operator doesn’t make the same decision. Each person needs to report what actually changed.",
+        "If the press has started, ask the printer to stop the identified run, separate the printed stock and confirm the quantity already produced. Preserve the receipt, version identifiers, messages and timeline. Bring in the people responsible for the incident and the commercial relationship before deciding what happens to the stock.",
+      ],
+      [
+        "What the client approved",
+        "Sam retrieves receipt R1. It records approval of P17. The designer uploaded P18 two minutes later. The receipt says nothing about substituting a revised file.",
+        "In one branch of the exercise, we learn why the spelling mattered. The client had chosen that spelling for a brand name. The correction removed it.",
+        "It’s tempting to make the lesson about proofreading. Try a different ending. The client loves the new spelling, thanks the designer and pays the invoice. Would you put a sentence in your approval screen telling every client that an employee may substitute a later version if the change looks small enough?",
+        "The two defensible paths depend on what the agency is allowed to do. An authorized client can review and approve P18 through the established process. Alternatively, the agency may be able to print P17 if the original decision is still valid, the terms permit it and the operator can identify that exact file. The CTO can help make either path fast. The choice belongs to the person with authority.",
+      ],
+      [
+        "12:05 · Which jobs can move?",
+        "By the time I owe the operator a call, the team has found twelve jobs that used the same display. One colleague wants to pause everything. Another suggests suspending only this agency. I’d ask both of them to look at the receipts.",
+        "Seven jobs have an independently verified match between the file and a valid approval. One of those seven belongs to the same agency that called. Give those operators a way to verify their receipts while the shared display is unavailable.",
+        "Three jobs have a newer upload than the last approved version. P18 is already in this group. Contact the operators and confirm a hold on the affected files. Counting the original call again would send someone chasing a sixth job that doesn’t exist.",
+        "Two jobs have incomplete histories. Keep them separate from the confirmed mismatches. Both need intervention, but the next question is different. Can independent evidence establish which version the operator received?",
+        "That leaves five jobs to follow up on. A pause based on the agency name would have stopped at least one valid job. It also gives us no reason to believe that another agency’s files are safe.",
+      ],
+      [
+        "The $450 argument",
+        "The finance lead offers a calculation. Suppose one correction in twenty causes a reprint. Five percent of $9,000 is $450. Losing the press slot costs $600. Why pay an extra $150 to wait?",
+        "I’d keep the calculation on the page and circle two things. First, where did the one-in-twenty estimate come from? The two costs break even at about 6.7%. A change of less than two percentage points could reverse the recommendation.",
+        "Second, which options are ours to choose? Even a perfect forecast of the reprint bill tells us nothing about whether the client permitted a substitution. Put the same effort into pricing an extension of the slot, reserving the next one or getting a verified decision in time.",
+        "A forwarded message arrives saying, “Fine, go ahead.” There’s no version identifier and the team can’t verify the address. Keep the message with the inquiry. Send the authorized client to the exact proof and record any new decision at the time they make it.",
+      ],
+      [
+        "The design I’d change on Monday",
+        "Ask the team to display two true statements side by side. “P17 was approved.” “P18 is waiting for approval.” If your data model can’t produce both, you’ve found a useful starting point for the repair.",
+        "A single approved flag on a project loses the connection between a decision and the thing someone saw. Give each proof a stable version ID. Record the version, actor, decision, time and request ID together. A replacement changes which file is current. It leaves the earlier receipt intact.",
+        "Now rehearse a race. An approver opens P17. Before the click reaches the server, someone uploads P18. Under Relay’s rule that only the current version can receive a new approval, a check when the page first loaded is already stale. Make the upload and the approval agree on an order, and check the active version and permissions at the point the decision takes effect.",
+        "Before restoring the badge, give someone outside the engineering team a receipt and a downloaded file. Ask them to show you which version they’re allowed to print. Repeat with a replacement, a retried request, withdrawn access and a missing history. If they still need to call an engineer to interpret the screen, the next printer is going to lose the same four minutes.",
+      ],
+    ],
+  },
+  {
+    slug: "the-hidden-cost-of-ai-accuracy",
+    title: "When a better AI score costs more",
+    category: "AI evaluation",
+    image: "sorting",
+    alt: "Blue and silver ball bearings scattered across a perforated metal sieve",
+    page: "52–57",
+    summary:
+      "A higher score can shift work into a review queue or hide regressions. Count false alarms, missed cases and unanswered requests. Compare the same examples before and after an upgrade.",
+    description:
+      "A new assistant scores 97.5% on the questions it answers. The old one scored 90%. Before approving the upgrade, I’d like to meet the team that now has to answer the other sixty questions.",
+    sections: [
+      [
+        "Where the sixty questions went",
+        "Give two assistants the same hundred requests. Assistant A answers ninety and gets eighty-one right. Assistant B answers forty and gets thirty-nine right. Both scores in the opening paragraph are accurate. Which assistant would you put in front of your customers?",
+        "In this example from Engineering Judgment, an unanswered request goes to a reviewer. A sends ten requests to that queue. B sends sixty. B avoids eight wrong answers and asks the review team to take on fifty extra cases.",
+        "Suppose every review costs $4 and fixes the problem completely. At $20 for each error that reaches a customer, A costs $40 in reviews and $180 in errors. B costs $240 in reviews and $20 in errors. Switching to B raises the total from $220 to $260.",
+        "Now make each error cost $100. A costs $940 and B costs $340. The same two models, with exactly the same answers, have changed places.",
+        "You can find the point where the decision flips. Fifty extra reviews cost $200. Divide that by eight avoided errors. If an average error costs more than $25, paying for those reviews starts to make sense, provided someone can actually do them.",
+      ],
+      [
+        "Look at the requests that disappeared",
+        "Ask for a sample of the cases B declined. Imagine it sends every scanned invoice in Arabic to a reviewer. A single improvement on the accuracy chart could mean a longer wait for an entire group of customers.",
+        "For each language and document format that matters to the service, count how often the assistant answered, how often it was wrong and how long the remaining cases waited. Follow the waiting cases to resolution. A handoff recorded at 9 a.m. and a customer helped at 5 p.m. are different events.",
+        "This also changes how I’d run a pilot. Give the review team a representative day of the proposed workload. Ask them to process it alongside their existing tasks. Record what remains at closing time. The spreadsheet assumed every review was completed correctly. The pilot tells you how much faith to put in that assumption.",
+      ],
+      [
+        "Why 90% recall produces 495 false alarms",
+        "Consider a second example. You’re building a checker for unsupported statements in internal reports. It catches 90% of unsupported claims and mistakenly flags 5% of supported ones. A teammate suggests rejecting every flagged statement automatically.",
+        "Write down the size of the incoming population first. Of 10,000 statements, suppose only 100 lack support. The checker catches ninety and misses ten. For the other 9,900 statements, the 5% false alarm rate creates another 495 flags.",
+        "The person opening the queue sees 585 alerts. Only ninety point to a real problem. That gives you about 15.4% precision, the share of alerts that were useful. The 90% recall measures something else, the share of actual problems the checker found.",
+        "Automatic rejection would throw out 495 supported statements. If another team starts filtering out easy cases before they reach your checker, the mix changes again. Record where the sample came from so the next person knows when to repeat the calculation.",
+      ],
+      [
+        "Set a threshold the team can run",
+        "Try a stricter rule for raising an alert. It catches seventy of the hundred unsupported statements and flags just 1% of the supported ones. That produces ninety-nine false alarms and 169 reviews in total. Thirty unsupported statements pass through.",
+        "For this checker, assume a review costs $2 and a missed issue costs $100. The original policy costs $1,170 in review time and $1,000 in misses. The stricter policy costs $338 in reviews and $3,000 in misses. A much quieter queue just made the overall bill $1,168 larger.",
+        "The original policy buys twenty fewer misses with 416 extra reviews. That works out to $41.60 for each additional miss prevented. Below that cost per miss, the stricter rule becomes cheaper under these assumptions.",
+        "Now the team tells you it can handle only 200 reviews. The original rule leaves 385 alerts without a reviewer. You need to model that backlog, limit intake or change what a reviewer checks. You can’t take credit for preventing a mistake because a ticket exists.",
+        "Some decisions stay outside this calculation. If a document can only go to a particular recipient, enforce that permission directly. A low expected cost of disclosure cannot give someone access.",
+      ],
+      [
+        "Check what a clean test run proves",
+        "A team runs thirty tests without a dangerous mistake. Can it tell a customer the failure rate is below 1%? Imagine the true rate were exactly 1%. With independent, representative trials, the chance of thirty clean results would be 0.99 multiplied by itself thirty times, about 74%.",
+        "That’s a fairly ordinary outcome even at the rate you’re trying to rule out. With zero observed failures, the exact one-sided 95% upper confidence limit is about 9.5% after thirty trials. After three hundred, it falls to about 0.99%.",
+        "The assumptions matter as much as the arithmetic. Three hundred rewrites of one missing-date question give you a detailed look at a single situation. They tell you little about scanned invoices, ambiguous instructions or conflicting sources. Keep a difficult set for finding faults and a separate representative sample for estimating how often they occur.",
+        "If a model grades the answers, give that judge its own test. Swap the order of two responses. Make the wrong one sound more polished. Change the source so the correct answer changes. Inspect whether the verdict follows the evidence.",
+      ],
+      [
+        "Ask which four cases got better",
+        "Here’s my favorite question for a release meeting. The current version passes eighty of a hundred frozen examples. Its replacement passes eighty-four. Which four cases improved?",
+        "In the book’s example, the answer is ten. The new model fixes ten old failures and breaks six answers that used to work. Seventy-four cases pass on both versions. Ten fail on both. The team needs to read sixteen changed cases.",
+        "Put both answers beside the source and hide the version labels. Grade the differences against a rule you wrote before seeing the scores. Five regressions might be punctuation. The sixth might expose a restricted note. Decide in advance which failures block release regardless of the average.",
+        "Keep the cases you used for repairs as regression tests. For the next performance claim, draw a fresh sample. Bring the paired results, the actual review capacity and the oldest unresolved request to the next meeting. Then ask the person responsible for that queue whether they would take the upgrade.",
+      ],
+    ],
+  },
+];

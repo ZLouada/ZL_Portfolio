@@ -79,7 +79,7 @@ function metadata(route: string) {
         ...(post
           ? {
               articleSection: post.category,
-              isBasedOn: origin + "/e-books/ai-native-cto",
+              isBasedOn: origin + bookPath(post.book),
             }
           : {}),
         url,

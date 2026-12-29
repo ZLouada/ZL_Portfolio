@@ -1,3 +1,4 @@
+import { bookPath } from "./books";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { posts, postPath, type Post } from "./posts";
@@ -17,7 +18,11 @@ export function PostGrid({ limit = posts.length }: { limit?: number }) {
             />
           </div>
           <span className="mono">
-            <em>0{i + 1} / 04</em> {post.category}
+            <em>
+              {String(i + 1).padStart(2, "0")} /{" "}
+              {String(posts.length).padStart(2, "0")}
+            </em>{" "}
+            {post.category}
           </span>
           <h3>
             {post.title}
@@ -72,7 +77,10 @@ export function Journal({ post }: { post: Post }) {
       <h1>{post.title}</h1>
       <div className="byline mono">
         <span>By Zakaria Louada</span>
-        <span>The AI-Native CTO / p. {post.page}</span>
+        <span>
+          {post.book.title} / {typeof post.page === "number" ? "p." : "pp."}{" "}
+          {post.page}
+        </span>
       </div>
       <img
         src={"/" + post.image + ".webp"}
@@ -92,9 +100,10 @@ export function Journal({ post }: { post: Post }) {
               ))}
             </div>
           ))}
-          <a className="source" href="/e-books/ai-native-cto">
-            Adapted from <strong>The AI-Native CTO</strong>, page {post.page}.
-            Get the book <ArrowUpRight size={18} />
+          <a className="source" href={bookPath(post.book)}>
+            Adapted from <strong>{post.book.title}</strong>,{" "}
+            {typeof post.page === "number" ? "page" : "pages"} {post.page}. Get
+            the book <ArrowUpRight size={18} />
           </a>
         </div>
       </div>
