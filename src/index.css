@@ -1,14 +1,36 @@
 :root {
-  --blue: #143fff;
+  color-scheme: light;
+  --accent: #143fff;
+  --blue: var(--accent);
+  --paper: #fff;
+  --secondary: #474951;
+  --panel: #f4f5f7;
+  --tint: #edf2ff;
+  --outline: #c8c9ce;
+  --display: "Anton", Impact, "Arial Narrow", sans-serif;
   --ease: cubic-bezier(0.18, 0.8, 0.17, 1);
-  --bar: clamp(82px, 6.9vw, 130px);
-  background: white;
-  --ink: #080809;
+  --bar: clamp(84px, 6.75vw, 138px);
+  background: var(--paper);
+  --ink: #09090a;
   --line: #dcdde1;
-  --side: 4vw;
+  --side: 4.35vw;
   color: var(--ink);
   font-family: "Inter Variable", Arial, sans-serif;
   scroll-behavior: smooth;
+}
+[data-theme="amoled"] {
+  --paper: #000;
+  --ink: #fafafa;
+  --blue: #7397ff;
+  --secondary: #bebfc7;
+  --line: #2b2b30;
+  --outline: #45454b;
+  --panel: #111114;
+  --tint: #080f22;
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
 }
 * {
   box-sizing: border-box;
@@ -21,7 +43,7 @@ p {
   margin: 0;
 }
 ::selection {
-  background: var(--blue);
+  background: var(--accent);
   color: white;
 }
 a,
@@ -87,7 +109,7 @@ header,
   content: "";
   width: 8px;
   height: 8px;
-  background: var(--blue);
+  background: var(--accent);
   margin: 0 0 2px -1px;
 }
 .meter {
@@ -127,6 +149,7 @@ header,
   }
 }
 header {
+  border-bottom: 1px solid var(--line);
   height: var(--bar);
   font-size: clamp(14px, 1.1vw, 22px);
   font-weight: 540;
@@ -136,28 +159,26 @@ header {
 }
 nav {
   position: absolute;
-  left: 50%;
+  left: 47%;
   transform: translateX(-50%);
-  gap: 2.15vw;
+  gap: 2.25vw;
+}
+nav a svg {
+  display: none;
 }
 nav a {
   position: relative;
 }
-nav sup {
-  margin-left: 3px;
-  font: 600 10px monospace;
-  vertical-align: top;
-}
 .actions {
-  gap: 1.4vw;
+  gap: 0.9vw;
 }
 .actions button {
-  width: 36px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   display: grid;
   place-items: center;
 }
-.actions button:first-child svg {
+.actions .motion-switch svg {
   width: 16px;
   fill: currentColor;
 }
@@ -169,16 +190,17 @@ nav sup {
   gap: 18px;
   border-radius: 99px;
   background: var(--ink);
-  color: white;
+  color: var(--paper);
   padding: 14px 22px;
   font-size: 15px;
   letter-spacing: -0.03em;
   font-weight: 540;
 }
+header .cta,
 .cta:hover,
 .circle:hover,
 a:hover .circle {
-  background: var(--blue);
+  background: var(--accent);
   color: white;
   border-color: var(--blue);
 }
@@ -210,7 +232,7 @@ h1 {
   place-items: center;
   width: 45px;
   height: 45px;
-  border: 1px solid #c8c9ce;
+  border: 1px solid var(--outline);
   border-radius: 50%;
 }
 .circle svg {
@@ -248,7 +270,7 @@ h2 sup {
 }
 .venture > svg {
   width: 100%;
-  background: var(--blue);
+  background: var(--accent);
   stroke: white;
   fill: none;
 }
@@ -282,7 +304,7 @@ summary {
   margin: 1vw 0;
 }
 section:not(.hero) p {
-  color: #444650;
+  color: var(--secondary);
   font-size: clamp(16px, 1.36vw, 26px);
   line-height: 1.5;
   letter-spacing: -0.022em;
@@ -323,18 +345,25 @@ footer {
   padding-bottom: 2vw;
 }
 .talk {
-  font-size: 18.3vw;
-  font-weight: 580;
-  line-height: 1;
-  margin: 2vw 0 0 -0.045em;
-  letter-spacing: -0.073em;
+  font-family: var(--display);
+  font-size: 18.7vw;
+  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 1.12;
+  margin: 3vw 0 0 -0.02em;
+  letter-spacing: -0.01em;
   justify-content: space-between;
+  white-space: nowrap;
 }
 .talk svg {
-  width: 17vw;
-  height: 17vw;
-  stroke-width: 1.6;
-  transition: transform 0.75s var(--ease);
+  width: 16.8vw;
+  height: 16.8vw;
+  padding: 2.6vw;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  stroke-width: 1.4;
+  transition: transform 0.65s var(--ease);
 }
 .talk:hover svg {
   transform: rotate(45deg);
@@ -354,24 +383,18 @@ footer {
   letter-spacing: -0.03em;
 }
 footer#contact {
-  background: var(--blue);
-  margin: 0;
-  color: #fff;
-  padding-inline: var(--side);
-  border: 0;
+  padding-top: 4vw;
+  color: var(--ink);
 }
-footer#contact a:hover {
-  color: white;
-}
-footer#contact .end {
-  border-color: #ffffff66;
+footer#contact:has(.end:first-child) {
+  padding-block: 2.4vw;
 }
 .end a:hover {
   transform: translateY(-3px);
 }
 .end {
   border-top: 1px solid var(--line);
-  margin-top: 7vw;
+  margin-top: 4vw;
   padding-top: 2vw;
 }
 .end a {
@@ -416,7 +439,7 @@ footer#contact .end {
   nav.open {
     display: grid;
     top: 100%;
-    background: white;
+    background: var(--paper);
     border-bottom: 1px solid;
     animation: menu-in 0.32s var(--ease) backwards;
     left: 0;
@@ -472,11 +495,26 @@ nav {
   margin: 0 var(--side);
   padding: 5vw 0 7vw;
 }
-.editorial h1 {
-  font-size: 13.7vw;
-  line-height: 1;
-  margin: 0 0 5vw -0.05em;
-  animation: enter 0.8s both;
+.page-title {
+  display: flex;
+  gap: 2vw;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 5vw;
+}
+.page-title .burst {
+  width: 9vw;
+  height: 9vw;
+}
+.editorial h1,
+.store .store-title h1 {
+  font-family: var(--display);
+  text-transform: uppercase;
+  font-weight: 400;
+  font-size: 14vw;
+  line-height: 1.06;
+  letter-spacing: -0.014em;
+  margin: 0 0 0 -0.015em;
 }
 .editorial h2 {
   display: block;
@@ -488,7 +526,7 @@ nav {
 .editorial p {
   font-size: clamp(16px, 1.35vw, 24px);
   line-height: 1.55;
-  color: #444855;
+  color: var(--secondary);
   max-width: 54ch;
   letter-spacing: -0.018em;
 }
@@ -557,19 +595,30 @@ nav {
 .reach label {
   display: block;
   font-weight: 550;
+  font-size: clamp(17px, 1.4vw, 26px);
+  letter-spacing: -0.04em;
   margin-bottom: 1.5em;
 }
 .reach input,
 .reach textarea {
   font: inherit;
   font-weight: 400;
-  padding: 0.8em;
+  padding: 0.7em 0;
   width: 100%;
-  margin-top: 0.6em;
-  border: 1px solid #bec4d1;
-  background: white;
+  margin-top: 0.25em;
+  border: none;
+  border-bottom: 1px solid var(--outline);
+  transition: border-color 0.3s;
+  background: var(--paper);
+  color: var(--ink);
   border-radius: 0;
   resize: vertical;
+}
+.reach input:focus-visible,
+.reach textarea:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 1px 0 var(--blue);
 }
 .reach :focus-visible {
   outline: 2px solid var(--blue);
@@ -577,7 +626,7 @@ nav {
 }
 .reach button {
   margin: 0;
-  background: var(--blue);
+  background: var(--accent);
 }
 .reach button:disabled {
   opacity: 0.65;
@@ -592,9 +641,9 @@ nav {
 }
 @media (min-width: 761px) and (max-width: 1140px) {
   nav {
-    left: 44%;
+    left: 43%;
     gap: 1.55vw;
-    font-size: 1.48vw;
+    font-size: clamp(12px, 1.44vw, 16px);
   }
   .actions {
     gap: 0.5vw;
@@ -609,10 +658,28 @@ nav {
   .editorial {
     padding: 10vw 0;
   }
-  .editorial h1 {
-    font-size: 15vw;
+  .page-title {
     margin-bottom: 10vw;
   }
+  .editorial h1 {
+    font-size: 15.1vw;
+  }
+  .store .store-title h1 {
+    font-size: 22vw;
+  }
+  footer#contact {
+    padding-block: 9vw 6vw;
+  }
+  footer#contact:has(.end:first-child) {
+    padding-block: 7vw;
+  }
+  .tail-head.mono {
+    font-size: clamp(9px, 2.5vw, 14px);
+  }
+  .talk {
+    margin-top: 8vw;
+  }
+
   .editorial h2 {
     margin: 5vw 0;
   }
@@ -661,11 +728,11 @@ nav {
 .reach small {
   display: block;
   margin-top: 1em;
-  color: #515461;
+  color: var(--secondary);
   line-height: 1.5;
 }
 .brand-panel {
-  background: #f6f6f6;
+  background: var(--panel);
   display: grid;
   place-items: center;
   aspect-ratio: 1.35;
@@ -698,7 +765,7 @@ nav {
 }
 .story > div {
   overflow: hidden;
-  background: #eee;
+  background: var(--panel);
 }
 .story img,
 .reading > img {
@@ -846,6 +913,8 @@ nav {
   margin: 0;
 }
 .editorial #blog {
+  border-top: 1px solid var(--line);
+  padding-top: 3vw;
   margin-bottom: 3vw;
   scroll-margin-top: 2rem;
 }
@@ -871,7 +940,7 @@ nav {
   top: 2rem;
   padding: 1.25rem 0 0;
   border-top: 3px solid var(--blue);
-  background: white;
+  background: var(--paper);
   z-index: 1;
   max-height: calc(100svh - 4rem);
   overflow: auto;
@@ -932,12 +1001,6 @@ nav {
   }
 }
 
-.editorial h1,
-.store .store-title h1 {
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.071em;
-}
 .editorial h1 em,
 .store-title h1 em {
   color: var(--blue);
@@ -970,7 +1033,7 @@ nav {
   height: 3px;
   z-index: 4;
   transform-origin: left;
-  background: var(--blue);
+  background: var(--accent);
   transform: scaleX(0);
 }
 .takeaway a[aria-current] {
@@ -1010,30 +1073,36 @@ nav {
   }
   nav.open {
     gap: 0;
-    font-size: clamp(24px, 7vw, 42px);
-    font-weight: 640;
+    font-family: var(--display);
+    text-transform: uppercase;
+    font-size: clamp(25px, min(10vw, 6svh), 54px);
+    font-weight: 400;
     padding: 0 var(--side) 6vw;
     left: calc(-1 * var(--side));
     width: 100vw;
     box-shadow: 0 35vh 0 25vh #08080944;
   }
   nav.open a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     border-top: 1px solid var(--line);
-    padding: 0.45em 0;
-    letter-spacing: -0.05em;
+    padding: 0.4em 0;
+    letter-spacing: -0.005em;
+  }
+  nav.open a svg {
+    display: block;
+    stroke-width: 1.6;
+    width: 0.8em;
+    height: 0.8em;
+    color: var(--blue);
   }
 }
-.lockup,
 .availability {
   display: flex;
   align-items: center;
-}
-.lockup {
-  gap: 2vw;
-}
-.availability {
-  font-size: clamp(12px, 0.95vw, 20px);
-  gap: 10px;
+  font-size: clamp(14px, 1.07vw, 21px);
+  gap: 13px;
   letter-spacing: -0.025em;
   font-weight: 510;
 }
@@ -1041,7 +1110,7 @@ nav {
   border-radius: 50%;
   width: 8px;
   height: 8px;
-  background: var(--blue);
+  background: var(--accent);
   animation: pulse 2.3s ease-in-out infinite;
 }
 @keyframes pulse {
@@ -1053,11 +1122,91 @@ nav {
     box-shadow: 0 0 0 7px #143fff05;
   }
 }
+[data-theme="amoled"] .brand img {
+  filter: brightness(0) invert(1);
+}
 header .cta:hover {
-  background: var(--blue);
+  background: var(--ink);
+  color: var(--paper);
+}
+.actions .theme-switch {
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  position: relative;
+}
+.theme-switch svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+  position: absolute;
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.35s;
+}
+.theme-switch:hover {
+  transform: rotate(-18deg);
+  border-color: currentColor;
+}
+:root:not([data-theme="amoled"]) .theme-switch svg + svg,
+[data-theme="amoled"] .theme-switch svg:first-child {
+  transform: rotate(-90deg) scale(0.5);
+  opacity: 0;
 }
 @media (max-width: 1140px) {
-  .availability {
-    display: none;
+  .actions .theme-switch {
+    width: 40px;
+    height: 40px;
+  }
+  header .brand img {
+    width: 48px;
+  }
+}
+@media (max-width: 930px) {
+  .actions .motion-switch {
+    width: 32px;
+  }
+  nav {
+    left: 41%;
+  }
+}
+@media (max-width: 760px) {
+  .actions {
+    gap: 10px;
+  }
+  header .actions .menu {
+    margin-right: -10px;
+  }
+}
+@media (max-width: 375px) {
+  .actions {
+    gap: 5px;
+  }
+  header .cta {
+    font-size: 13px;
+    padding: 11px 12px;
+    gap: 4px;
+  }
+}
+.reach button {
+  color: white;
+}
+.reach button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.brand-panel {
+  overflow: clip;
+}
+@media (max-width: 350px) {
+  header .brand img {
+    width: 38px;
+  }
+  header .actions {
+    gap: 4px;
+  }
+  header .motion-switch {
+    width: 28px;
   }
 }

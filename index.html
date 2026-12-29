@@ -4,7 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="google-site-verification" content="FO3o-SPNSmNI_CSkHLdr9lhLZ1FG2-tnGfJNZZNCqXA" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      try {
+        if (localStorage.getItem("zl-theme") === "amoled") {
+          document.documentElement.dataset.theme = "amoled";
+          document.querySelector('meta[name="theme-color"]').content = "#000000";
+        }
+      } catch {}
+    </script>
     <style>
+      html[data-theme="amoled"] { background: #000; color-scheme: dark; }
       @media (prefers-reduced-motion: no-preference) {
         @view-transition { navigation: auto; }
       }

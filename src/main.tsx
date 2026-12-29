@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import "@fontsource-variable/inter/index.css";
+import "@fontsource/anton/latin-400.css";
 import "./index.css";
 import "./store.css";
 import "./hero.css";

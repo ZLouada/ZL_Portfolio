@@ -39,10 +39,12 @@ const approach = [
 ];
 function Heading({
   children,
+  index,
   href,
   action,
 }: {
   children: string;
+  index: string;
   href?: string;
   action?: string;
 }) {
@@ -50,7 +52,7 @@ function Heading({
     <div className="section-head">
       <h2>
         {children}
-        <em>.</em>
+        <sup aria-hidden="true">({index})</sup>
       </h2>
       {href && (
         <a className="text-link" href={href}>
@@ -111,7 +113,7 @@ function Method() {
         <Diagram step={Math.max(step, 0)} key={step} />
       </div>
       <div className="approach">
-        <Heading>How I work</Heading>
+        <Heading index="03">How I work</Heading>
         {approach.map(([title, body], i) => (
           <div className="method" key={title}>
             <h3>
@@ -140,12 +142,12 @@ function Method() {
     </section>
   );
 }
-export function Home({ paused, toggle }: Motion) {
+export function Home({ paused, toggle, dark }: Motion & { dark: boolean }) {
   return (
     <main className="home">
-      <Hero paused={paused} toggle={toggle} />
+      <Hero dark={dark} paused={paused} toggle={toggle} />
       <section id="work">
-        <Heading href="/case-studies" action="Case studies">
+        <Heading index="01" href="/case-studies" action="Case studies">
           Selected work
         </Heading>
         <div className="projects">
@@ -177,21 +179,24 @@ export function Home({ paused, toggle }: Motion) {
                   <ArrowUpRight />
                 </span>
               </div>
-              <div className="project-meta mono">
-                {type}
-                <span>
-                  {host} <ArrowUpRight size={16} />
+              <div className="project-info">
+                <div className="project-meta mono">{type}</div>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <span className="text-link">
+                  View on {host} <ArrowUpRight size={16} />
                 </span>
               </div>
-              <h3>{title}</h3>
-              <p>{description}</p>
             </a>
           ))}
         </div>
       </section>
       <section id="profile">
+        <Heading index="02" href="/experience" action="Experience">
+          About me
+        </Heading>
+        <Gallery paused={paused} />
         <div className="bio">
-          <Heading>About me</Heading>
           <div className="intro">
             I’m Zakaria, co-founder and CTO of{" "}
             <a href="/experience">PontLook</a> and a fractional CTO based in{" "}
@@ -206,21 +211,20 @@ export function Home({ paused, toggle }: Motion) {
             I also build open-source tools and write practical guides for small
             teams shipping software with AI.
           </p>
-          <a className="text-link" href="/experience">
-            My experience <ArrowUpRight />
+          <a className="text-link" href="/case-studies">
+            Inside PontLook <ArrowUpRight />
           </a>
         </div>
-        <Gallery paused={paused} />
       </section>
       <Method />
       <section id="writing">
-        <Heading href="/resources#blog" action="All posts">
+        <Heading index="04" href="/resources#blog" action="All posts">
           Writing
         </Heading>
         <PostGrid limit={2} />
       </section>
       <section id="books">
-        <Heading href="/e-books" action="All books">
+        <Heading index="05" href="/e-books" action="All books">
           E-books
         </Heading>
         <Catalog />

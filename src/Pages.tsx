@@ -1,3 +1,4 @@
+import { Burst } from "./Hero";
 import { PostGrid } from "./Journal";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
@@ -316,10 +317,10 @@ export function PortfolioPage({
   const Content = { Experience, Cases, Resources, Contact }[page.component];
   return (
     <main className="editorial">
-      <h1>
-        {page.title}
-        <em>.</em>
-      </h1>
+      <div className="page-title">
+        <h1>{page.title}</h1>
+        <Burst />
+      </div>
       <Content />
     </main>
   );

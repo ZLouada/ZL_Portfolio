@@ -94,7 +94,7 @@ header nav a,
 .reading h1 {
   animation: heading-in 1s var(--ease) backwards;
 }
-.section-head .seen em,
+.section-head .seen sup,
 .editorial h1 em,
 .store-title h1 em {
   display: inline-block;
@@ -225,7 +225,7 @@ footer.seen .talk svg {
   }
   @keyframes dolly {
     to {
-      transform: translateY(7%) scale(1.35);
+      transform: translateY(12%) rotate(-23deg) scale(0.82);
     }
   }
   @keyframes parallax {
@@ -238,6 +238,12 @@ footer.seen .talk svg {
   }
 }
 @media (max-width: 760px) {
+  nav.open .roll:after {
+    content: none;
+  }
+  nav.open a:hover .roll {
+    transform: translateX(6px);
+  }
   .roll {
     line-height: 1.2;
     vertical-align: top;
@@ -246,9 +252,38 @@ footer.seen .talk svg {
 #top.motion-enabled .word span,
 #top.motion-enabled .signature,
 #top.motion-enabled .cinema,
+#top.motion-enabled .register,
+#top.motion-enabled .availability,
+#top.motion-enabled .identity p,
 #top.motion-enabled .baseline {
   animation: none;
 }
 :root:has(#top.paused) {
   scroll-behavior: auto;
+}
+
+/* Keep the film and book covers in a single snapshot during the palette wipe. */
+.changing-theme .stage,
+.changing-theme .story > div,
+.changing-theme .reading > img {
+  view-transition-name: none !important;
+}
+.changing-theme::view-transition-group(root) {
+  animation: none;
+}
+.changing-theme::view-transition-old(root),
+.changing-theme::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.changing-theme::view-transition-new(root) {
+  animation: switch-palette 0.65s cubic-bezier(0.65, 0, 0.15, 1) both;
+}
+@keyframes switch-palette {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(145vmax at var(--reveal-x) var(--reveal-y));
+  }
 }

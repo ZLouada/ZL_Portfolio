@@ -4,9 +4,11 @@ import { getPage, socials } from "./pagesConfig";
 import { PortfolioPage } from "./Pages";
 import Bookstore from "./Bookstore";
 import { books, bookPath } from "./books";
+import { Clock } from "./Clock";
+import { useTheme } from "./Theme";
 import { Home } from "./Home";
 import { useState, useEffect } from "react";
-import { ArrowUpRight, ArrowUp, Play, Menu, X, Globe2 } from "lucide-react";
+import { ArrowUpRight, ArrowUp, Play, Menu, X } from "lucide-react";
 
 const nav = {
   "/#work": "Work",
@@ -16,25 +18,6 @@ const nav = {
   "/e-books": "Books",
   "/#profile": "About",
 };
-function Clock() {
-  const [time, setTime] = useState("--:--:--");
-  useEffect(() => {
-    const format = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Africa/Casablanca",
-      timeStyle: "medium",
-    });
-    const update = () => setTime(format.format(new Date()));
-    update();
-    const id = setInterval(update, 1000);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <span className="clock">
-      <Globe2 size={18} /> Casablanca, MA <time>{time}</time>
-    </span>
-  );
-}
-
 function Footer({ contact }: { contact: boolean }) {
   return (
     <footer id="contact">
@@ -82,6 +65,7 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
   const post = posts.find((item) => postPath(item) === "/" + path);
   const journal = Boolean(post);
   const page = getPage(path === "blog" ? "/resources" : "/" + path);
+  const theme = useTheme();
   const [menu, setMenu] = useState(false);
   // Wait for the browser's motion and data preferences before downloading the film.
   const [paused, setPaused] = useState<boolean | null>(null);
@@ -168,19 +152,14 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
           }
         }}
       >
-        <div className="lockup">
-          <a
-            href={journal || store || page ? "/" : "#top"}
-            className="brand"
-            aria-label="Zakaria Louada home"
-            onClick={() => setMenu(false)}
-          >
-            <img width="62" src="/favicon.svg" alt="" />
-          </a>
-          <span className="availability">
-            <i /> Available for work
-          </span>
-        </div>
+        <a
+          href={journal || store || page ? "/" : "#top"}
+          className="brand"
+          aria-label="Zakaria Louada home"
+          onClick={() => setMenu(false)}
+        >
+          <img width="62" src="/favicon.svg" alt="" />
+        </a>
         <nav id="navigation" className={menu ? "open" : ""}>
           {Object.entries(nav).map(([id, label]) => (
             <a
@@ -199,15 +178,15 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
               <span className="roll" data-copy={label}>
                 {label}
               </span>
-              {id === "/e-books" && (
-                <sup>{String(books.length).padStart(2, "0")}</sup>
-              )}
+              <ArrowUpRight aria-hidden="true" />
             </a>
           ))}
         </nav>
         <div className="actions">
+          {theme.control}
           {(journal || store || page) && (
             <button
+              className="motion-switch"
               title={paused ? "Play motion" : "Pause motion"}
               aria-label={paused ? "Play motion" : "Pause motion"}
               onClick={toggleMotion}
@@ -246,7 +225,11 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
       ) : store ? (
         <Bookstore book={book} />
       ) : (
-        <Home paused={paused !== false} toggle={toggleMotion} />
+        <Home
+          dark={theme.dark}
+          paused={paused !== false}
+          toggle={toggleMotion}
+        />
       )}
       <Footer contact={path === "contact"} />
     </div>

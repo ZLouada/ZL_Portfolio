@@ -23,14 +23,13 @@ nav [aria-current] {
   line-height: 0.96;
 }
 .store-title h1 {
-  font-size: 9.5vw;
   white-space: nowrap;
 }
 .store p {
   font-size: clamp(16px, 1.35vw, 24px);
   line-height: 1.52;
   max-width: 53ch;
-  color: #515461;
+  color: var(--secondary);
   letter-spacing: -0.025em;
 }
 .store strong {
@@ -172,19 +171,21 @@ nav [aria-current] {
 }
 .book-lead .formats {
   margin: 1.5vw 0;
-  color: #454751;
+  color: var(--secondary);
 }
 .checkout .cta {
-  background: var(--blue);
+  background: var(--accent);
+  color: white;
   font-size: clamp(16px, 1.3vw, 24px);
   padding: 0.9em 1.4em;
 }
 .checkout .cta:hover {
   background: var(--ink);
+  color: var(--paper);
 }
 .checkout small {
   display: block;
-  color: #545662;
+  color: var(--secondary);
   margin-top: 14px;
   line-height: 1.55;
 }
@@ -216,7 +217,7 @@ nav [aria-current] {
   padding-top: 0;
 }
 .sample {
-  background: #eff3ff;
+  background: var(--tint);
   padding: 5vw;
 }
 .sample .mono,
@@ -232,7 +233,7 @@ nav [aria-current] {
 }
 .sample details {
   margin-top: 2vw;
-  border-color: #bbc6ea;
+  border-color: var(--outline);
 }
 .sample summary {
   font-size: clamp(20px, 2vw, 32px);
@@ -261,9 +262,6 @@ nav [aria-current] {
   .store-title,
   .contents {
     padding: 10vw 0;
-  }
-  .store-title h1 {
-    font-size: 18.4vw;
   }
   .store-title p {
     justify-self: start;
@@ -325,4 +323,13 @@ nav [aria-current] {
   .next-book .mono {
     width: 100%;
   }
+}
+[data-theme="amoled"] .stage {
+  background: #161616;
+}
+[data-theme="amoled"] .stage.cto {
+  background: #0c1225;
+}
+[data-theme="amoled"] .volume {
+  box-shadow: 0 1.5vw 2vw #000a;
 }

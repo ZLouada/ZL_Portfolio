@@ -70,7 +70,7 @@ function metadata(route: string) {
       ? "/" + post.image + ".webp"
       : book
         ? "/" + book.img + ".png"
-        : "/zakaria-louada-current.jpg");
+        : "/zakaria-louada-orbit.jpg");
   const schema = page
     ? {
         "@type": page.type,
@@ -114,6 +114,7 @@ function metadata(route: string) {
   return (
     <>
       <title>{title}</title>
+      {home && <link rel="preload" as="image" href="/orbit.webp" />}
       <meta name="description" content={description} />
       <link rel="canonical" href={url} />
       <meta property="og:title" content={title} />

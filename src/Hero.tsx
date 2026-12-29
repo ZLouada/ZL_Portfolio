@@ -1,14 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, Maximize, Minimize, Pause, Play } from "lucide-react";
+import { Clock } from "./Clock";
+import {
+  ArrowDown,
+  Maximize,
+  Minimize,
+  Pause,
+  Play,
+  MoveHorizontal,
+} from "lucide-react";
 
-function Burst() {
+export function Burst() {
   return (
     <svg className="burst" viewBox="0 0 100 100" aria-hidden="true">
-      {Array.from({ length: 12 }, (_, i) => (
+      {Array.from({ length: 14 }, (_, i) => (
         <path
           key={i}
-          transform={`rotate(${i * 30} 50 50)`}
-          d="M44 0h12v51H44z"
+          transform={`rotate(${(i * 360) / 14} 50 50)`}
+          d="M45 0h10v50H45z"
           fill="currentColor"
         />
       ))}
@@ -18,6 +26,23 @@ function Burst() {
 
 export type Motion = { paused: boolean; toggle: () => void };
 const duration = 12;
+
+function filmSource() {
+  const dark = document.documentElement.dataset.theme === "amoled";
+  const small = matchMedia("(max-width: 760px)").matches;
+  return "/orbit" + (dark ? "-black" : "") + (small ? "-small" : "") + ".mp4";
+}
+
+function play(movie: HTMLVideoElement) {
+  if (!movie.src) movie.src = filmSource();
+  return movie.play();
+}
+
+function seek(movie: HTMLVideoElement, time: number) {
+  if (!movie.readyState) movie.preload = "auto";
+  if (!movie.src) movie.src = filmSource();
+  movie.currentTime = time;
+}
 const timestamp = (seconds: number) =>
   "00:" + Math.floor(seconds).toString().padStart(2, "0");
 
@@ -68,9 +93,7 @@ function Transport({
           onChange={(event) => {
             const movie = video.current;
             const target = event.target.valueAsNumber;
-            if (movie.preload === "none" && !movie.readyState)
-              movie.preload = "auto";
-            movie.currentTime = target;
+            seek(movie, target);
             setTime(target);
           }}
         />
@@ -105,12 +128,29 @@ function Name({ text }: { text: string }) {
   );
 }
 
-export function Hero({ paused, toggle }: Motion) {
+export function Hero({ paused, toggle, dark }: Motion & { dark: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const hero = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [failed, setFailed] = useState(false);
+  const drag = useRef<{ start: number; time: number; playing: boolean } | null>(
+    null,
+  );
+
+  // Only load the film for the selected theme. The transparent still works
+  // on either background before hydration and under reduced motion.
+  useEffect(() => {
+    const movie = video.current;
+    if (!movie.src) return;
+    const file = filmSource();
+    if (movie.getAttribute("src") === file) return;
+    const position = movie.currentTime;
+    movie.preload = "none";
+    movie.src = file;
+    movie.load();
+    if (position) seek(movie, position);
+  }, [dark]);
 
   useEffect(() => {
     const movie = video.current;
@@ -122,9 +162,9 @@ export function Hero({ paused, toggle }: Motion) {
     let disposed = false;
     function sync() {
       if (disposed) return;
-      if (!visible || document.hidden) movie.pause();
+      if (!visible || document.hidden || drag.current) movie.pause();
       else
-        movie.play().catch((error) => {
+        play(movie).catch((error) => {
           if (!disposed && error.name !== "AbortError") setBlocked(true);
         });
     }
@@ -142,7 +182,7 @@ export function Hero({ paused, toggle }: Motion) {
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [paused]);
+  }, [paused, dark]);
 
   useEffect(() => {
     function syncScreen() {
@@ -155,7 +195,7 @@ export function Hero({ paused, toggle }: Motion) {
   function playPause() {
     if (failed) video.current.load();
     if (paused || !blocked) toggle();
-    if (paused || blocked) video.current.play().catch(() => setBlocked(true));
+    if (paused || blocked) play(video.current).catch(() => setBlocked(true));
     else video.current.pause();
   }
 
@@ -174,52 +214,107 @@ export function Hero({ paused, toggle }: Motion) {
     }
     if (movie.webkitEnterFullscreen && movie.readyState > 0)
       movie.webkitEnterFullscreen();
-    else window.open(movie.currentSrc || "/current.mp4", "_blank", "noopener");
+    else window.open(movie.currentSrc || filmSource(), "_blank", "noopener");
   }
 
   return (
     <section className="hero" ref={hero}>
-      <h1 aria-label="Zakaria Louada">
-        <Name text="Zakaria" /> <Name text="Louada" />
-        <span className="signature">
-          <Burst />
-        </span>
-      </h1>
-      <div className="cinema">
-        <video
-          ref={video}
-          width="1664"
-          height="624"
-          aria-label="Current, a looping animation of interwoven blue ribbons"
-          poster="/current.webp"
-          muted
-          playsInline
-          loop
-          preload="none"
-          disablePictureInPicture
-          onPlaying={() => {
-            setBlocked(false);
-            setFailed(false);
+      <div className="composition">
+        <div className="identity">
+          <span className="availability">
+            <i /> Available for work
+          </span>
+          <h1 aria-label="Zakaria Louada">
+            <Name text="Zakaria" />{" "}
+            <span className="surname">
+              <Name text="Louada" />
+              <span className="signature">
+                <Burst />
+              </span>
+            </span>
+          </h1>
+          <p>
+            Fractional CTO <em>&amp;</em> <br />
+            Economic Systems Strategist
+          </p>
+        </div>
+        <div
+          className="cinema"
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0 || failed) return;
+            const movie = video.current;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            drag.current = {
+              start: event.clientX,
+              time: movie.currentTime,
+              playing: !movie.paused,
+            };
+            movie.pause();
           }}
-          onError={() => {
-            setFailed(true);
-            setBlocked(true);
+          onPointerMove={(event) => {
+            const player = event.currentTarget;
+            if (!paused && event.pointerType === "mouse") {
+              const box = player.getBoundingClientRect();
+              player.style.setProperty("--x", event.clientX - box.left + "px");
+              player.style.setProperty("--y", event.clientY - box.top + "px");
+              player.classList.add("tracking");
+            }
+            if (!drag.current || !event.isPrimary) return;
+            const distance =
+              (event.clientX - drag.current.start) / player.clientWidth;
+            seek(
+              video.current,
+              (((drag.current.time + duration * distance) % duration) +
+                duration) %
+                duration,
+            );
+          }}
+          onPointerLeave={(event) =>
+            event.currentTarget.classList.remove("tracking")
+          }
+          onLostPointerCapture={() => {
+            if (drag.current?.playing && !paused)
+              play(video.current).catch(() => setBlocked(true));
+            drag.current = null;
           }}
         >
-          <source
-            src="/current-small.mp4"
-            type="video/mp4"
-            media="(max-width: 760px)"
-          />
-          <source src="/current.mp4" type="video/mp4" />
-        </video>
+          <div className="orbit">
+            <video
+              ref={video}
+              width="1024"
+              height="1024"
+              aria-label="Orbit, a rotating sculpture made of rippled cobalt fins"
+              poster="/orbit.webp"
+              muted
+              playsInline
+              loop
+              preload="none"
+              disablePictureInPicture
+              onLoadedData={() => {
+                setFailed(false);
+              }}
+              onPlaying={() => {
+                setBlocked(false);
+                setFailed(false);
+              }}
+              onError={() => {
+                setFailed(true);
+                setBlocked(true);
+              }}
+            />
+          </div>
+          <span className="drag-hint" aria-hidden="true">
+            <MoveHorizontal size={18} /> Drag
+          </span>
+          <span className="register" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
       </div>
       <div className="baseline">
-        <p>
-          Fractional CTO <em>&amp;</em>
-          <br />
-          Economic Systems Strategist
-        </p>
         <a href="#work" className="scroll-link">
           <span>
             <ArrowDown />
@@ -227,9 +322,10 @@ export function Hero({ paused, toggle }: Motion) {
           </span>{" "}
           Scroll to explore
         </a>
+        <Clock />
         {failed && (
           <span role="status" className="playback-error">
-            Film unavailable. Press play to retry.
+            Press play to retry
           </span>
         )}
         <Transport
