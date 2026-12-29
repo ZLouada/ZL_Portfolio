@@ -2,7 +2,7 @@ import { useEffect, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { type Book, books, bookPath, gumroad, priceLabel } from "./books";
 
-function Cover({ book }: { book: Book }) {
+function Cover({ book, lazy = false }: { book: Book; lazy?: boolean }) {
   function tilt(e: PointerEvent<HTMLDivElement>) {
     if (e.pointerType === "touch" || e.currentTarget.closest(".paused")) return;
     const box = e.currentTarget.getBoundingClientRect();
@@ -23,6 +23,7 @@ function Cover({ book }: { book: Book }) {
     >
       <div className="volume">
         <img
+          loading={lazy ? "lazy" : "eager"}
           src={"/" + book.img + ".png"}
           width="1005"
           height="566"
@@ -59,6 +60,28 @@ function Purchase({ book }: { book: Book }) {
   );
 }
 
+export function Catalog() {
+  return (
+    <div className="catalog">
+      {books.map((item) => (
+        <a className="listing" href={bookPath(item)} key={item.slug}>
+          <Cover book={item} lazy />
+          <div className="mono">
+            {item.edition} edition · {item.pages} pages
+          </div>
+          <h2>
+            {item.title} <em>{priceLabel(item)}</em>
+          </h2>
+          <p>{item.description}</p>
+          <span>
+            Explore book <ArrowRight size={18} />
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export default function Bookstore({ book }: { book?: Book }) {
   if (!book)
     return (
@@ -73,23 +96,7 @@ export default function Bookstore({ book }: { book?: Book }) {
             <strong>By Zakaria Louada</strong>
           </p>
         </div>
-        <div className="catalog">
-          {books.map((item) => (
-            <a className="listing" href={bookPath(item)} key={item.slug}>
-              <Cover book={item} />
-              <div className="mono">
-                {item.edition} edition · {item.pages} pages
-              </div>
-              <h2>
-                {item.title} <em>{priceLabel(item)}</em>
-              </h2>
-              <p>{item.description}</p>
-              <span>
-                Explore book <ArrowRight size={18} />
-              </span>
-            </a>
-          ))}
-        </div>
+        <Catalog />
       </main>
     );
   const other = books.find((item) => item.slug !== book.slug)!;

@@ -2,21 +2,11 @@ import { Journal, PostGrid } from "./Journal";
 import { posts, postPath } from "./posts";
 import { getPage, socials } from "./pagesConfig";
 import { PortfolioPage } from "./Pages";
-import Bookstore from "./Bookstore";
-import { books, bookPath, priceLabel } from "./books";
-import { useState, useEffect, useRef } from "react";
-import {
-  ArrowUpRight,
-  ArrowUp,
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  Globe2,
-  Pause,
-  Play,
-  Menu,
-  X,
-} from "lucide-react";
+import Bookstore, { Catalog } from "./Bookstore";
+import { books, bookPath } from "./books";
+import { Hero, Burst } from "./Hero";
+import { useState, useEffect } from "react";
+import { ArrowUpRight, ArrowUp, Play, Menu, X } from "lucide-react";
 
 const nav = {
   "/#work": "Work",
@@ -32,12 +22,16 @@ const projects = [
     "AI infrastructure",
     "A local debugger that lets developers trace requests between AI agents and replay a session to find where it went wrong.",
     "https://github.com/ZLouada/AetherTrace",
+    "GitHub",
+    "/trace.webp",
   ],
   [
     "GOTHAM-8B",
     "Machine learning",
     "A conversational model fine-tuned from Qwen3-8B-Base, available in 4-bit and 8-bit versions for local use with Ollama or llama.cpp.",
     "https://huggingface.co/ZLouada/GOTHAM-8B",
+    "Hugging Face",
+    "/gotham.webp",
   ],
 ];
 const approach = [
@@ -54,149 +48,80 @@ const approach = [
     "I compare what happened with the original goal, then weigh the cost of the next change. We decide what to ship, what to revise and what to stop.",
   ],
 ];
-function Clock() {
-  const [date, setDate] = useState<Date | null>(null);
-  useEffect(() => {
-    setDate(new Date());
-    const id = setInterval(() => setDate(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
+function Heading({
+  num,
+  children,
+  href,
+  action,
+}: {
+  num: string;
+  children: string;
+  href?: string;
+  action?: string;
+}) {
   return (
-    <span className="clock">
-      <Globe2 size={17} /> Casablanca, MA{" "}
-      <time>
-        {date?.toLocaleTimeString("en-GB", { timeZone: "Africa/Casablanca" }) ??
-          "--:--:--"}
-      </time>
-    </span>
-  );
-}
-function Hero({ paused }: { paused: boolean }) {
-  const [index, setIndex] = useState(0);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ index: Math.max(0, index - 1), paused });
-  useEffect(() => {
-    state.current.index = Math.max(0, index - 1);
-    state.current.paused = paused;
-  }, [index, paused]);
-  const showKnot = index === 0;
-  useEffect(() => {
-    let dispose: () => void;
-    let active = true;
-
-    import("./sculpture").then(({ mount }) => {
-      if (active) dispose = mount(canvas.current, state.current, showKnot);
-    });
-    return () => {
-      active = false;
-      dispose?.();
-    };
-  }, [showKnot]);
-  return (
-    <section className="hero">
-      <div className="poster">
-        <h1>
-          <span>Zakaria</span>{" "}
-          <span>
-            Louada<em>.</em>
-          </span>
-        </h1>
-        <div
-          className="art"
-          key={showKnot ? "knot" : "stack"}
-          aria-hidden="true"
-        >
-          <img
-            src={showKnot ? "/knot.webp" : `/form-${index - 1}.webp`}
-            alt=""
-          />
-          <canvas ref={canvas} />
-        </div>
-        <div className="status mono">
-          <i /> Available for work
-        </div>
-        <p>
-          Fractional CTO <em>&amp;</em>
-          <br />
-          Economic Systems
-          <br />
-          Strategist
-        </p>
-      </div>
-      <div className="baseline mono">
-        <a href="#work">
-          <span className="circle">
-            <ArrowDown />
-          </span>
-          Scroll to explore
+    <div className="section-head">
+      <h2>
+        {children}
+        <sup>[ {num} ]</sup>
+      </h2>
+      {href && (
+        <a className="text-link" href={href}>
+          {action}
+          <ArrowUpRight />
         </a>
-        <Clock />
-        <div className="switch">
-          <span key={index} aria-live="polite">
-            {["Knot", "Helix", "Wave", "Orbit"][index]} &nbsp; 0{index + 1} / 04
-          </span>
-          <button
-            className="circle"
-            aria-label="Previous sculpture"
-            onClick={() => setIndex((index + 3) % 4)}
-          >
-            <ArrowLeft />
-          </button>
-          <button
-            className="circle"
-            aria-label="Next sculpture"
-            onClick={() => setIndex((index + 1) % 4)}
-          >
-            <ArrowRight />
-          </button>
-        </div>
-      </div>
-    </section>
+      )}
+    </div>
   );
 }
-function Graphic({ index }: { index: number }) {
+
+function Diagram({ step }: { step: number }) {
   return (
     <svg
-      className="graphic"
-      viewBox="-200 -100 400 200"
+      className="diagram"
+      viewBox="-100 -100 200 200"
       fill="none"
       stroke="currentColor"
-      strokeWidth=".75"
+      strokeWidth="1.25"
       aria-hidden="true"
     >
-      {Array.from({ length: 44 }, (_, i) =>
-        index === 0 ? (
-          <ellipse
-            key={i}
-            rx="108"
-            ry="42"
-            transform={`rotate(${i * 4.1}) translate(32 0)`}
-          />
-        ) : (
-          <path
-            key={i}
-            d={`M-210 ${i * 5 - 100} Q -120 -140 0 ${i * 6 - 100} T210 ${i * 4 - 100}`}
-          />
-        ),
-      )}
+      {Array.from({ length: 24 }, (_, i) => {
+        if (step === 0)
+          return (
+            <circle
+              key={i}
+              r="47"
+              transform={`rotate(${15 * i}) translate(45 0)`}
+            />
+          );
+        if (step === 1)
+          return (
+            <rect
+              key={i}
+              width="124"
+              height="124"
+              x="-62"
+              y="-62"
+              transform={`rotate(${i * 4}) scale(${1 - i * 0.03})`}
+            />
+          );
+        return (
+          <ellipse key={i} rx="92" ry="35" transform={`rotate(${7.5 * i})`} />
+        );
+      })}
     </svg>
   );
 }
-function Heading({ num, children }: { num: string; children: string }) {
-  return (
-    <h2>
-      <sup>({num})</sup>
-      {children}
-      <em>.</em>
-    </h2>
-  );
-}
+
 function Footer({ contact }: { contact: boolean }) {
   return (
     <footer id="contact">
       {!contact && (
         <>
-          <div className="mono">Get in touch</div>
+          <div className="mono">
+            <Burst />
+            Get in touch
+          </div>
           <a className="talk" href="/contact">
             Let’s talk <ArrowUpRight />
           </a>
@@ -255,11 +180,16 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
     document.getElementById(target)?.scrollIntoView({ behavior: "instant" });
     const observer = new IntersectionObserver((entries) =>
       entries.forEach((e) => {
-        if (e.isIntersecting) e.target.classList.add("seen");
+        if (e.isIntersecting) {
+          e.target.classList.add("seen");
+          observer.unobserve(e.target);
+        }
       }),
     );
     document
-      .querySelectorAll("article,details,.venture,.project,footer,h2,.bio")
+      .querySelectorAll(
+        ".venture,.project,footer,h2,.bio,.story,.listing,.approach li",
+      )
       .forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [path]);
@@ -287,18 +217,23 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
       className={paused ? "paused" : motionChosen ? "motion-enabled" : ""}
     >
       <header
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            setMenu(false);
+        }}
         onKeyDown={(e) => {
           if (e.key === "Escape") setMenu(false);
         }}
       >
         <a
           href={journal || store || page ? "/" : "#top"}
+          className="brand"
           aria-label="Zakaria Louada home"
           onClick={() => setMenu(false)}
         >
-          <img width="58" src="/favicon.svg" alt="" />
+          <img width="62" src="/favicon.svg" alt="" />
         </a>
-        <nav className={menu ? "open" : ""}>
+        <nav id="navigation" className={menu ? "open" : ""}>
           {Object.entries(nav).map(([id, label]) => (
             <a
               key={id}
@@ -313,26 +248,40 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
               onClick={() => setMenu(false)}
             >
               {label}
-              {id === "/e-books" && <sup>02</sup>}
+              {id === "/e-books" && (
+                <sup>{String(books.length).padStart(2, "0")}</sup>
+              )}
             </a>
           ))}
         </nav>
         <div className="actions">
           <button
+            title={paused ? "Play motion" : "Pause motion"}
             aria-label={paused ? "Play motion" : "Pause motion"}
             onClick={() => {
               setMotionChosen(true);
               setPaused(!paused);
             }}
           >
-            {paused ? <Play /> : <Pause />}
+            {paused ? (
+              <Play />
+            ) : (
+              <span className="meter" aria-hidden="true">
+                <b />
+                <b />
+                <b />
+                <b />
+                <b />
+              </span>
+            )}
           </button>
           <a className="cta" href="/contact" onClick={() => setMenu(false)}>
-            Contact <ArrowUpRight size={18} />
+            Let’s talk <ArrowUpRight size={18} />
           </a>
           <button
             className="menu"
             aria-label="Menu"
+            aria-controls="navigation"
             aria-expanded={menu}
             onClick={() => setMenu(!menu)}
           >
@@ -351,28 +300,33 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
           <Hero paused={paused} />
           <section id="work">
             <Heading num="01">Selected work</Heading>
-            {projects.map(([title, type, description, url], i) => (
+            {projects.map(([title, type, description, url, host, image]) => (
               <a className="project" key={title} href={url}>
-                <Graphic index={i} />
+                <div className="project-art">
+                  <img
+                    src={image}
+                    width="1586"
+                    height="992"
+                    alt=""
+                    loading="lazy"
+                  />
+                </div>
                 <div>
                   <div className="mono">{type}</div>
                   <h3>{title}</h3>
                   <p>{description}</p>
+                  <span className="text-link">
+                    View on {host}
+                    <ArrowUpRight />
+                  </span>
                 </div>
-                <span className="circle">
-                  <ArrowUpRight />
-                </span>
               </a>
             ))}
           </section>
-
           <section id="writing">
-            <div className="writing-heading">
-              <Heading num="02">Writing</Heading>
-              <a href="/resources#blog">
-                All posts <ArrowUpRight />
-              </a>
-            </div>
+            <Heading num="02" href="/resources#blog" action="All posts">
+              Writing
+            </Heading>
             <PostGrid limit={2} />
           </section>
           <section id="advisory">
@@ -380,7 +334,8 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
             <ol className="approach">
               {approach.map(([title, body], i) => (
                 <li key={title}>
-                  <em aria-hidden="true">0{i + 1}</em>
+                  <Diagram step={i} />
+                  <div className="mono">Step 0{i + 1}</div>
                   <h3>{title}</h3>
                   <p>{body}</p>
                 </li>
@@ -388,45 +343,33 @@ export default function App({ pathname = "/" }: { pathname?: string }) {
             </ol>
           </section>
           <section id="books">
-            <Heading num="04">E-books</Heading>
-            <div className="shelf">
-              {books.map((book) => (
-                <article key={book.slug}>
-                  <a href={bookPath(book)}>
-                    <img
-                      loading="lazy"
-                      width="1005"
-                      height="566"
-                      src={"/" + book.img + ".png"}
-                      alt={book.title}
-                    />
-                    <h3>
-                      {book.title} <em>{priceLabel(book)}</em>
-                    </h3>
-                    <p>{book.description}</p>
-                    <span className="cta">
-                      Explore book <ArrowRight />
-                    </span>
-                  </a>
-                </article>
-              ))}
-            </div>
+            <Heading num="04" href="/e-books" action="All books">
+              E-books
+            </Heading>
+            <Catalog />
           </section>
           <section id="profile">
             <Heading num="05">About me</Heading>
             <div className="bio">
-              I’m Zakaria, co-founder and CTO of{" "}
-              <a href="/experience">PontLook</a> and a fractional CTO based in{" "}
-              <em>Casablanca, Morocco.</em>
-              <p>
-                I work with founders on decisions where engineering meets
-                economics. What happens to margins when traffic doubles? How
-                will a pricing change affect our customers?
-              </p>
-              <p>
-                I also build open-source tools and write practical guides for
-                small teams shipping software with AI.
-              </p>
+              <div className="intro">
+                I’m Zakaria, co-founder and CTO of{" "}
+                <a href="/experience">PontLook</a> and a fractional CTO based in{" "}
+                <em>Casablanca, Morocco.</em>
+              </div>
+              <div>
+                <p>
+                  I work with founders on decisions where engineering meets
+                  economics. What happens to margins when traffic doubles? How
+                  will a pricing change affect our customers?
+                </p>
+                <p>
+                  I also build open-source tools and write practical guides for
+                  small teams shipping software with AI.
+                </p>
+                <a className="text-link" href="/experience">
+                  My experience <ArrowUpRight />
+                </a>
+              </div>
             </div>
           </section>
         </main>

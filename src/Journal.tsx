@@ -1,5 +1,5 @@
 import { bookPath } from "./books";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { posts, postPath, type Post } from "./posts";
 
@@ -35,32 +35,62 @@ export function PostGrid({ limit = posts.length }: { limit?: number }) {
 }
 function Summary({ post }: { post: Post }) {
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const progress = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const content = document.querySelector(".prose");
+    const sections = Array.from(content.querySelectorAll("h2"));
+    function update() {
+      const { top, height } = content.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (innerHeight - top) / height));
+      progress.current.style.transform = "scaleX(" + ratio + ")";
+      setActive(
+        sections.filter(
+          (section) => section.getBoundingClientRect().top <= innerHeight * 0.4,
+        ).length - 1,
+      );
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [post]);
   return (
-    <aside className="takeaway" aria-label="Article summary">
-      <button
-        className="mono"
-        type="button"
-        aria-expanded={open}
-        aria-controls="summary-content"
-        onClick={() => setOpen(!open)}
-      >
-        Summary <ChevronDown size={18} />
-      </button>
-      <div id="summary-content">
-        <div className="mono">Summary</div>
-        <p>{post.summary}</p>
-        <ol>
-          {post.sections.map(([heading], i) => (
-            <li key={heading}>
-              <a href={"#part-" + (i + 1)} onClick={() => setOpen(false)}>
-                <em className="mono">0{i + 1}</em>
-                {heading}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </aside>
+    <>
+      <div className="progress" aria-hidden="true" ref={progress} />
+      <aside className="takeaway" aria-label="Article summary">
+        <button
+          className="mono"
+          type="button"
+          aria-expanded={open}
+          aria-controls="summary-content"
+          onClick={() => setOpen(!open)}
+        >
+          Summary <ChevronDown size={18} />
+        </button>
+        <div id="summary-content">
+          <div className="mono">Summary</div>
+          <p>{post.summary}</p>
+          <ol>
+            {post.sections.map(([heading], i) => (
+              <li key={heading}>
+                <a
+                  aria-current={i === active ? "location" : undefined}
+                  href={"#part-" + (i + 1)}
+                  onClick={() => setOpen(false)}
+                >
+                  <em className="mono">0{i + 1}</em>
+                  {heading}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </aside>
+    </>
   );
 }
 export function Journal({ post }: { post: Post }) {

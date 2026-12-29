@@ -23,7 +23,8 @@ nav [aria-current] {
   line-height: 0.96;
 }
 .store-title h1 {
-  font-size: 11.4vw;
+  font-size: 9.5vw;
+  white-space: nowrap;
 }
 .store p {
   font-size: clamp(16px, 1.35vw, 24px);
@@ -262,7 +263,7 @@ nav [aria-current] {
     padding: 10vw 0;
   }
   .store-title h1 {
-    font-size: 21vw;
+    font-size: 18.4vw;
   }
   .store-title p {
     justify-self: start;
