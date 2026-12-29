@@ -2,6 +2,7 @@ export const socials = {
   X: "https://x.com/ZLouadaX",
   LinkedIn: "https://www.linkedin.com/in/zakaria-louada/",
   GitHub: "https://github.com/ZLouada",
+  YouTube: "https://www.youtube.com/@ZLouada1",
 };
 
 export const pages = {
